@@ -10,6 +10,7 @@
 \usepackage{geometry}
 \usepackage{parskip}
 \usepackage{float}
+\usepackage{multirow}
 \geometry{margin=2.5cm}
 \usepackage[utf8]{inputenc}
 \usepackage{titlesec}
@@ -1028,7 +1029,90 @@ de los bloques anteriores:
 
 \newpage
 \subsection{Transfer learning}
+\label{subsec:transfer}
 
+El sexto bloque se documenta e implementa en el notebook \texttt{06\_transfer\_learning.ipynb}. Hasta ahora todas las redes evaluadas ---la CNN propia de los Bloques~2 a~4 y el \textit{ensemble} del Bloque~5--- se han entrenado desde cero sobre nuestras radiografías. En este bloque se cambia de enfoque y se reutilizan redes convolucionales profundas preentrenadas en \textit{ImageNet}, aplicando la técnica de \textit{transfer learning} descrita en el marco teórico (Sección~\ref{subsub:transfer_learning}). La pregunta que se quiere responder es si el conocimiento visual aprendido sobre millones de imágenes naturales es transferible al dominio radiológico y si permite superar a la red propia.
+
+La metodología sigue la recomendación de la revisión \hyperlink{ref:11}{[11]}: comenzar con un enfoque de extracción de características y, a continuación, afinar de forma incremental las últimas capas convolucionales. Por ello el bloque se organiza en dos fases:
+
+\begin{enumerate}
+    \item \textbf{Fase 1 -- Extracción de características:} se comparan tres arquitecturas preentrenadas con la base completamente congelada, entrenando únicamente un nuevo clasificador.
+    \item \textbf{Fase 2 -- Ajuste fino (\textit{fine-tuning}):} sobre la arquitectura con mejor sensibilidad se descongela el último bloque convolucional y se reentrena con una tasa de aprendizaje muy reducida.
+\end{enumerate}
+
+\subsubsection{Selección de las arquitecturas preentrenadas}
+
+Se han elegido tres familias de redes que aparecen de forma recurrente en la literatura revisada: el estudio comparativo \hyperlink{ref:9}{[9]} ---reservado en la Sección~\ref{subsec:arq_articulos} como referencia para este bloque--- evalúa, entre otras, VGGNet, ResNet y DenseNet para la clasificación de neumonía, y \hyperlink{ref:11}{[11]} señala a VGG como una de las arquitecturas más utilizadas en imagen médica y a ResNet como alternativa más moderna y eficiente. Cada una representa una idea arquitectónica distinta (Tabla~\ref{tab:arquitecturas_tl}):
+
+\begin{itemize}
+    \item \textbf{VGG16:} red secuencial y sencilla formada por 13 capas convolucionales con núcleos $3\times3$ agrupadas en cinco bloques, cada uno terminado en un \textit{max pooling}. Es conceptualmente la más cercana a nuestro modelo base, pero mucho más profunda.
+    \item \textbf{ResNet50:} introduce las \textbf{conexiones residuales}, que suman la entrada de cada bloque a su salida. Esto facilita la propagación del gradiente y permite entrenar redes de 50 capas sin degradación.
+    \item \textbf{DenseNet121:} cada capa recibe como entrada las salidas de \textbf{todas las capas anteriores} de su bloque, lo que favorece la reutilización de características y la hace la más ligera de las tres en número de parámetros.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Arquitecturas preentrenadas evaluadas. Los parámetros de la base corresponden a la red sin su clasificador original (\texttt{include\_top=False}).}
+\label{tab:arquitecturas_tl}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Arquitectura} & \textbf{Idea principal} & \textbf{Parámetros base} & \textbf{Vector GAP} & \textbf{Parámetros cabeza} \\
+\midrule
+VGG16       & Convoluciones $3\times3$ apiladas & $14\,714\,688$ & $512$  & $65\,793$ \\
+ResNet50    & Conexiones residuales            & $23\,587\,712$ & $2\,048$ & $262\,401$ \\
+DenseNet121 & Conexiones densas                & $7\,037\,504$  & $1\,024$ & $131\,329$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Adaptación de las radiografías a la entrada de las redes}
+
+Las redes preentrenadas en \textit{ImageNet} esperan imágenes en color de tres canales con la normalización específica con la que fueron entrenadas, mientras que nuestras radiografías tienen forma $(180, 180, 1)$ y valores en $[0, 1]$. Para no alterar el preprocesado común del proyecto, la adaptación se realiza al vuelo mediante un \textit{pipeline} \texttt{tf.data} (función \texttt{crear\_dataset}) que, para cada lote:
+
+\begin{enumerate}
+    \item \textbf{Replica el canal de gris} en los tres canales RGB (\texttt{tf.image.grayscale\_to\_rgb}), obteniendo tensores $(180, 180, 3)$. La información de la imagen es la misma; solo se adapta su formato.
+    \item \textbf{Reescala} las intensidades al rango original $[0, 255]$.
+    \item \textbf{Aplica el \texttt{preprocess\_input}} propio de cada arquitectura: VGG16 y ResNet50 reordenan los canales a BGR y restan la media de \textit{ImageNet}, mientras que DenseNet121 escala a $[0,1]$ y normaliza con la media y la desviación típica de \textit{ImageNet}.
+\end{enumerate}
+
+Realizar esta conversión por lotes, y no sobre todo el conjunto de una vez, evita triplicar el conjunto en memoria (unos $5{,}3$~GB en \texttt{float32} para el entrenamiento), algo que saturaría la RAM de Google Colab. Se mantiene la resolución de $180\times180$ píxeles y las mismas particiones del resto de bloques: el entrenamiento se realiza sobre el conjunto aumentado de \texttt{Subconjunto-datos-aumentado} ($13\,646$ imágenes, como en el Bloque~4), y la validación y la prueba sobre las radiografías originales sin transformar.
+
+\subsubsection{Arquitectura del modelo: base congelada y nueva cabeza}
+
+Siguiendo los pasos de configuración descritos en el marco teórico, cada red se carga con los pesos de \textit{ImageNet} y \textbf{sin sus últimas capas} (\texttt{include\_top=False}), eliminando el clasificador original de $1\,000$ clases. Sobre la salida convolucional se añade una \textbf{nueva cabeza} de clasificación común a las tres arquitecturas (función \texttt{construir\_modelo\_tl}):
+
+\begin{center}
+\texttt{Base preentrenada} $\rightarrow$ \texttt{GlobalAveragePooling2D} $\rightarrow$ \texttt{Dropout(0.3)} $\rightarrow$ \texttt{Dense(128, ReLU)} $\rightarrow$ \texttt{Dropout(0.2)} $\rightarrow$ \texttt{Dense(1, sigmoide)}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{\textit{Global Average Pooling} (GAP):} sustituye al \texttt{Flatten} del modelo base promediando cada mapa de características en un único valor. Esto reduce drásticamente los parámetros de la parte densa: frente a los más de $15$ millones de la capa \texttt{Dense} del modelo base (Tabla~\ref{tab:arquitectura_base}), la cabeza completa tiene entre $65\,793$ y $262\,401$ parámetros (Tabla~\ref{tab:arquitecturas_tl}), lo que actúa por sí mismo como regularización.
+    \item \textbf{\textit{Dropout}} antes y después de la capa oculta, recuperando la regularización estudiada en el Bloque~4.
+    \item \textbf{Salida sigmoide} de una neurona, igual que en el resto de bloques, para la clasificación binaria.
+\end{itemize}
+
+La base se invoca con \texttt{training=False}, de modo que las capas de \textit{Batch Normalization} internas de ResNet50 y DenseNet121 conservan las estadísticas aprendidas en \textit{ImageNet} y no se alteran con los lotes de radiografías.
+
+\subsubsection{Fase 1: extracción de características}
+
+En esta fase se congela por completo la base (\texttt{base\_model.trainable = False}), de modo que actúa como un \textbf{extractor de características fijo} y solo se entrenan los pesos de la nueva cabeza. Las tres arquitecturas se entrenan bajo condiciones idénticas:
+
+\begin{itemize}
+    \item \textbf{Optimización:} \texttt{Adam} con $\eta = 10^{-3}$, pérdida \texttt{binary\_crossentropy}, \textit{batch size} $32$, máximo de $10$ épocas y semilla \texttt{230406} reiniciada antes de cada modelo.
+    \item \textbf{\textit{Callbacks}:} los mismos mecanismos explicados en el Bloque~4, con paciencias reducidas por el menor número de épocas: \texttt{EarlyStopping} sobre \texttt{val\_loss} (\texttt{patience=4}, \texttt{restore\_best\_weights=True}) y \texttt{ReduceLROnPlateau} (\texttt{factor=0.2}, \texttt{patience=2}, \texttt{min\_lr=1e-6}).
+    \item \textbf{Métricas:} exactitud, AUC, precisión y sensibilidad durante el entrenamiento, y el protocolo común del proyecto (función \texttt{evaluar\_modelo}) sobre el conjunto de prueba.
+\end{itemize}
+
+Al terminar, la arquitectura que pasa a la Fase~2 se selecciona automáticamente ordenando los resultados por \textbf{sensibilidad (\textit{recall})}, coherente con el criterio clínico mantenido en todo el proyecto.
+
+\subsubsection{Fase 2: ajuste fino de la arquitectura ganadora}
+
+La arquitectura seleccionada fue \textbf{VGG16}. Partiendo de los pesos obtenidos en la Fase~1 (con la cabeza ya entrenada), se descongelan únicamente las \textbf{4 últimas capas de la base} ---\texttt{block5\_conv1}, \texttt{block5\_conv2}, \texttt{block5\_conv3} y \texttt{block5\_pool}, es decir, el quinto bloque convolucional completo--- y se mantienen congeladas las 15 restantes. Con ello pasan a ser entrenables unos $7{,}1$ millones de parámetros ($7\,079\,424$ del bloque~5 más los de la cabeza).
+
+La justificación procede directamente del marco teórico: las primeras capas extraen características generales (bordes, gradientes, texturas) que son útiles también en una radiografía, mientras que las del último bloque están especializadas en los objetos de \textit{ImageNet}. Reajustar solo esas capas permite adaptar las características de alto nivel a los patrones radiológicos (opacidades, consolidaciones) sin perder el conocimiento genérico de las primeras. El código deja además preparada la configuración equivalente para las otras dos redes (20 capas en ResNet50 y 30 en DenseNet121), manteniendo siempre congeladas las capas de \textit{Batch Normalization}.
+
+El modelo se recompila con una tasa de aprendizaje \textbf{100 veces menor}, $\eta = 10^{-5}$, para que los pesos preentrenados se ajusten de forma sutil y no se destruyan en las primeras actualizaciones. Se entrena un máximo de $10$ épocas con \texttt{EarlyStopping} (\texttt{patience=4}, restaurando los mejores pesos), \texttt{ReduceLROnPlateau} (\texttt{factor=0.2}, \texttt{patience=2}, \texttt{min\_lr=1e-7}) y un \texttt{ModelCheckpoint} que guarda el mejor modelo según \texttt{val\_loss} en \texttt{modelos/best\_model\_transfer\_learning.keras}.
 
 
 % --- 4. EXPERIMENTACIÓN ---
@@ -1237,7 +1321,114 @@ bloques posteriores. Las conclusiones de fondo son tres:
 \newpage
 \subsection{Notebook 5}
 \newpage
-\subsection{Notebook 6}
+\subsection{Notebook 6: transfer learning}
+\label{subsec:exp_notebook6}
+
+\subsubsection{Protocolo}
+
+Se evalúan cuatro modelos: las tres arquitecturas de la Fase~1 con la base congelada (VGG16, ResNet50 y DenseNet121) y el modelo VGG16 tras el ajuste fino de la Fase~2, todos con la configuración descrita en la Sección~\ref{subsec:transfer}. La evaluación final se realiza sobre el mismo \texttt{X\_test} que en los bloques anteriores ($N = 2\,100$ radiografías, $1\,050$ por clase), con umbral de decisión $0{,}5$. En los cuatro entrenamientos se completaron las $10$ épocas sin que llegara a activarse la parada temprana; gracias a \texttt{restore\_best\_weights}, cada modelo se evalúa con los pesos de la época de menor pérdida de validación.
+
+\subsubsection{Resultados cuantitativos}
+
+\begin{table}[H]
+\centering
+\caption{Rendimiento de los modelos de \textit{transfer learning} sobre el conjunto de prueba. FE: extracción de características; FT: ajuste fino.}
+\label{tab:resultados_tl}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Métrica} & \textbf{VGG16 (FE)} & \textbf{ResNet50 (FE)} & \textbf{DenseNet121 (FE)} & \textbf{VGG16 (FT)} \\
+\midrule
+Exactitud (Accuracy)   & $0{,}9690$ & $0{,}9729$ & $0{,}9586$ & $\mathbf{0{,}9867}$ \\
+Precisión              & $0{,}9686$ & $0{,}9779$ & $0{,}9616$ & $\mathbf{0{,}9876}$ \\
+Sensibilidad (Recall)  & $0{,}9695$ & $0{,}9676$ & $0{,}9552$ & $\mathbf{0{,}9857}$ \\
+Especificidad          & $0{,}9686$ & $0{,}9781$ & $0{,}9619$ & $\mathbf{0{,}9876}$ \\
+$F_1$-score            & $0{,}9691$ & $0{,}9727$ & $0{,}9584$ & $\mathbf{0{,}9867}$ \\
+\midrule
+Falsos negativos (FN)  & $32$ & $34$ & $47$ & $\mathbf{15}$ \\
+Falsos positivos (FP)  & $33$ & $23$ & $40$ & $\mathbf{13}$ \\
+\midrule
+Brecha de sobreajuste (Acc.\ train $-$ val) & $-0{,}0167$ & $-0{,}0067$ & $-0{,}0060$ & $+0{,}0111$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La brecha de sobreajuste se calcula, como en los bloques anteriores, con los valores de la última época del historial de entrenamiento.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/10_curvas_fe_notebook6.png}
+\caption{Curvas de pérdida (arriba) y AUC (abajo) de entrenamiento y validación de las tres arquitecturas en la Fase~1 (extracción de características).}
+\label{fig:nb06_curvas_fe}
+\end{figure}
+
+\subsubsection{Análisis de la Fase 1: extracción de características}
+
+El primer resultado relevante es la \textbf{rapidez de convergencia}. Con la base congelada y solo la cabeza entrenable, las tres redes alcanzan una AUC de validación superior a $0{,}98$ ya en la primera época ($0{,}9866$ VGG16, $0{,}9899$ ResNet50 y $0{,}9810$ DenseNet121), cuando el clasificador apenas ha empezado a ajustarse. Esto confirma que las características genéricas aprendidas en \textit{ImageNet} ---bordes, gradientes y texturas--- \textbf{son transferibles a las radiografías de tórax}, tal y como anticipaba el marco teórico.
+
+Las brechas de sobreajuste son \textbf{negativas} en los tres casos: la exactitud de validación supera a la de entrenamiento, y las curvas de pérdida de validación (Figura~\ref{fig:nb06_curvas_fe}) quedan por debajo de las de entrenamiento durante casi todo el proceso. La explicación es la misma que en la Variante~3 del Bloque~3: la red se entrena sobre imágenes aumentadas y con \textit{Dropout} activo, mientras que se valida sobre radiografías limpias y sin \textit{Dropout}. Además, con menos de $300\,000$ parámetros entrenables, la capacidad de memorizar el conjunto es muy limitada.
+
+Sin embargo, la extracción de características pura \textbf{no supera al modelo base en sensibilidad}: las tres redes se quedan entre $0{,}9552$ y $0{,}9695$, frente a $0{,}9800$ de la CNN propia del Bloque~2, aunque con muchos menos falsos positivos. El motivo es la \textbf{diferencia de dominio}: las capas finales de la base, congeladas, están especializadas en reconocer objetos de imágenes naturales en color, y no en los patrones de densidad que definen una opacidad pulmonar. Replicar el canal de gris en RGB adapta el formato de entrada, pero no aporta información nueva.
+
+Entre las tres arquitecturas, \textbf{ResNet50} ofrece el mejor equilibrio global (mayor exactitud, precisión, especificidad y $F_1$), mientras que \textbf{VGG16} obtiene la mayor sensibilidad por un margen mínimo: $32$ falsos negativos frente a $34$. \textbf{DenseNet121} es la peor de las tres ($47$ falsos negativos); sus curvas muestran una pérdida de entrenamiento que todavía desciende en la época $10$, lo que sugiere que habría necesitado más épocas para converger. Aplicando el criterio clínico del proyecto, se selecciona VGG16 para la Fase~2.
+
+Cabe señalar una limitación de esta selección: se realizó con la sensibilidad sobre el conjunto de prueba. Con la sensibilidad de validación en la época restaurada, ResNet50 habría quedado ligeramente por delante ($0{,}9683$ frente a $0{,}9670$), por lo que en la práctica ambas arquitecturas pueden considerarse equivalentes como punto de partida para el ajuste fino.
+
+\subsubsection{Análisis de la Fase 2: ajuste fino de VGG16}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/11_curvas_ft_notebook6.png}
+\caption{Curvas de pérdida y exactitud de entrenamiento y validación durante el ajuste fino de VGG16.}
+\label{fig:nb06_curvas_ft}
+\end{figure}
+
+El ajuste fino produce la \textbf{mejora más clara del bloque}. Al descongelar el quinto bloque convolucional, la pérdida de validación cae de $0{,}0997$ (mejor valor de la Fase~1) a $0{,}0628$ ya en la primera época, y alcanza su mínimo de $0{,}0381$ en la época~$6$. Sobre el conjunto de prueba, los falsos negativos se reducen de $32$ a $\mathbf{15}$ (menos de la mitad) y los falsos positivos de $33$ a $13$, con una exactitud de $0{,}9867$. Es decir, permitir que las capas de alto nivel se adapten a las radiografías corrige precisamente la limitación de dominio observada en la Fase~1.
+
+Las curvas de la Figura~\ref{fig:nb06_curvas_ft} muestran también el coste de esta mayor capacidad: a partir de la época~$6$ la pérdida de entrenamiento sigue bajando hasta $0{,}0020$ y la exactitud de entrenamiento llega a $0{,}9997$, mientras que la pérdida de validación se estabiliza en torno a $0{,}04$. Con unos $7$ millones de parámetros entrenables, la red empieza a memorizar el conjunto de entrenamiento. El \texttt{ReduceLROnPlateau} reduce la tasa de aprendizaje a $2\cdot10^{-6}$ en la época~$9$ y, al restaurar los mejores pesos, el modelo evaluado es el de la época~$6$, antes de que el sobreajuste se acentúe (en esa época la brecha de exactitud era de $+0{,}0071$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{figuras/12_matriz_confusion_notebook6.png}
+\caption{Matriz de confusión de VGG16 con ajuste fino sobre el conjunto de prueba.}
+\label{fig:nb06_cm}
+\end{figure}
+
+La matriz de confusión (Figura~\ref{fig:nb06_cm}) muestra un comportamiento prácticamente simétrico entre clases: $1\,035$ de los $1\,050$ casos con neumonía se detectan correctamente ($15$ falsos negativos) y $1\,037$ de los $1\,050$ casos sanos se clasifican como tales ($13$ falsos positivos). A diferencia del modelo base, que era claramente conservador, el modelo ajustado reduce ambos tipos de error a la vez.
+
+\subsubsection{Comparativa con los bloques anteriores}
+
+% TODO: añadir la fila del Notebook 5 cuando sus resultados estén en la memoria.
+\begin{table}[H]
+\centering
+\caption{Comparativa del mejor modelo de \textit{transfer learning} con los bloques anteriores sobre el mismo conjunto de prueba.}
+\label{tab:comparativa_tl}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Modelo} & \textbf{Exactitud} & \textbf{Sensibilidad} & \textbf{Especificidad} & \textbf{FN} & \textbf{FP} \\
+\midrule
+Bloque 2: modelo base                       & $0{,}9590$ & $0{,}9800$ & $0{,}9381$ & $21$ & $65$ \\
+Bloque 3: Variante 1 (aumento de datos)     & $0{,}9452$ & $0{,}9800$ & $0{,}9105$ & $21$ & $94$ \\
+Bloque 4: CNN regularizada y optimizada     & $\mathbf{0{,}9886}$ & $\mathbf{0{,}9895}$ & $\mathbf{0{,}9876}$ & $\mathbf{11}$ & $\mathbf{13}$ \\
+Bloque 6: VGG16 con ajuste fino             & $0{,}9867$ & $0{,}9857$ & $\mathbf{0{,}9876}$ & $15$ & $\mathbf{13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:comparativa_tl} sitúa el resultado en el contexto del proyecto. VGG16 con ajuste fino mejora con claridad al modelo base y a la mejor variante de aumento de datos en todas las métricas. Sin embargo, \textbf{no supera a la CNN propia regularizada y optimizada del Bloque~4}: ambas cometen los mismos $13$ falsos positivos, pero la red propia deja escapar $11$ neumonías frente a las $15$ de VGG16. La diferencia es pequeña ($4$ casos de $1\,050$) y, al proceder de una única ejecución, no permite afirmar que un modelo sea claramente superior al otro.
+
+Este resultado tiene una lectura interesante: con un conjunto de datos de este tamaño y equilibrado, una CNN poco profunda (dos bloques convolucionales) pero bien regularizada resulta tan competitiva como una red profunda preentrenada de trece capas convolucionales. La ventaja del \textit{transfer learning} está en otro lugar: alcanza un rendimiento muy alto en pocas épocas, sin búsqueda de hiperparámetros y partiendo de una configuración estándar.
+
+\subsubsection{Conclusión del bloque}
+
+El modelo VGG16 con ajuste fino se guarda en \texttt{best\_model\_transfer\_learning.keras}. Las conclusiones del bloque son tres:
+
+\begin{enumerate}
+    \item El conocimiento de \textit{ImageNet} \textbf{es transferible} a las radiografías de tórax: con la base congelada se obtienen AUC de validación superiores a $0{,}98$ desde la primera época y sin sobreajuste.
+    \item La extracción de características \textbf{no es suficiente por sí sola} por la diferencia de dominio; es el \textbf{ajuste fino} de las capas de alto nivel el que reduce los falsos negativos a menos de la mitad ($32 \rightarrow 15$), confirmando la estrategia progresiva recomendada en \hyperlink{ref:11}{[11]}.
+    \item Una arquitectura más grande no garantiza mejores resultados: la CNN propia del Bloque~4, con solo dos bloques convolucionales y sin preentrenamiento, obtiene una sensibilidad ligeramente superior, lo que refuerza la importancia de la regularización y la optimización frente a la simple profundidad de la red.
+\end{enumerate}
 
 % --- 5. USO DE INTELIGENCIA ARTIFICIAL ---
 \newpage
