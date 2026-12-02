@@ -143,7 +143,7 @@ En la práctica clínica radiológica se distinguen dos patrones morfológicos p
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{figuras/02_comparativa_patrones_cxr.jpeg}
-\caption{Patrones radiológicos típicos en radiografías de tórax: (a) Tórax sano; (b) Neumonía;}
+\caption{Patrones radiológicos típicos en radiografías de tórax: (a) Tórax sano; (b) Neumonía.}
 \label{fig:patrones_radiologicos}
 \end{figure}
 
@@ -243,8 +243,6 @@ Sin embargo, suele ser necesaria la asistencia humana para indicarles a los algo
 Podríamos destacar que los algoritmos van aprendiendo conforme se van creando los modelos, y por tanto obtienen mayor eficacia con el paso del tiempo, pues está en mejora constante si seguimos iterando el entrenamiento. Esta conciencia que van tomando es la que está detrás de procesos como las recomendaciones que nos hace Amazon a raíz de comprar un producto \hyperlink{ref:15}{[15]}.
 
 No existe una única forma de entrenar un modelo, sino que hay un gran número de algoritmos diseñados de forma que en función de la finalidad que tengamos (aprendizaje supervisado o no supervisado), y los modelos con los que tratemos (funciones, reglas, redes neuronales...) podrán variar su forma. Del mismo modo que es importante el aprendizaje de modelos también lo será la validación de estos, pues así nos aseguraremos de que cuando el modelo reciba datos nuevos sabrá tratarlos correctamente. Para ello iremos definiendo en las próximas secciones diversas métricas que nos permitan evaluar el rendimiento de cada método.
-
-Presentamos a continuación los dos grandes bloques que habíamos mencionado (solo incidiremos en el aprendizaje supervisado, pues es el que emplearemos a lo largo del trabajo):
 
 \subsubsection{Deep Learning}
 
@@ -361,7 +359,7 @@ Además del número de filtros y el tamaño, las capas convolucionales tienen ot
 \label{fig:padding}
 \end{figure}
 
-\item \textbf{Stride:} El filtro o kernel se puede mover a lo largo de la imagen, tanto de izquierda a derecha, como de arriba a abajo. Cada uno de estos movimientos se conoce como \textit{stride} (o salto). Por defecto, en la convolución es igual a 1, es decir, va dando salto de uno en uno, y reduciendo la dimensionalidad a la mitad. Sin embargo, es posible modificar este comportamiento, y aumentar el número de salto que se quiera realizar, obteniendo imágenes de menor tamaño. Esto es útil cuando se quiere reducir la cantidad de datos a procesar de una capa a otra de la red.
+\item \textbf{Stride:} El filtro o kernel se puede mover a lo largo de la imagen, tanto de izquierda a derecha, como de arriba a abajo. Cada uno de estos movimientos se conoce como \textit{stride} (o salto). Por defecto, en la convolución es igual a 1, es decir, el filtro se desplaza píxel a píxel sin reducir la resolución espacial a la mitad (reducción que se produce al emplear \textit{strides} mayores o capas de \textit{pooling}). Sin embargo, es posible modificar este comportamiento, y aumentar el número de salto que se quiera realizar, obteniendo imágenes de menor tamaño. Esto es útil cuando se quiere reducir la cantidad de datos a procesar de una capa a otra de la red.
 
 \begin{figure}[H]
 \centering
@@ -535,7 +533,7 @@ El impacto del aprendizaje profundo en imágenes médicas ha adquirido un papel 
 
 En este sentido, en \hyperlink{ref:12}{[12]} se realiza un análisis de cómo las redes convolucionales (CNN) han transformado significativamente numerosos campos, incluido el de las imágenes médicas, destacando su aplicación y rendimiento en diferentes campos médicos, como son oncología, neurología, cardiología, neumología, oftalmología, dermatología y ortopedia. El objetivo de este artículo es proporcionar información del uso de las CNN en el ámbito médico, con el fin de utilizarlas en sistemas de inteligencia artificial para mejorar el diagnóstico y la toma de decisiones clínicas. Los autores determinan que las CNN han demostrado un gran potencial en el análisis de imágenes médicas, contribuyendo a la detección precoz de enfermedades. Además, permiten realizar flujos de trabajo automatizados y una mayor toma de decisiones clínicas.
 
-Sin embargo, existen varios puntos que se deben tener en cuenta a la hora de hacer uso de las CNN, ya que ponen de manifiesto que se debe equilibrar el rendimiento y la seguridad de los datos que se aporten a las CNN para el entrenamiento de los modelos. Para ello, proponen diferentes enfoques innovadores de varias investigaciones, destacando el aprendizaje autosupervisado, el aprendizaje federado y la IA explicable, que x-00 (buscan mejorar el rendimiento de los modelos, aumentar la transparencia en la toma de decisiones y proteger los datos privados de los pacientes).
+Sin embargo, existen varios puntos que se deben tener en cuenta a la hora de hacer uso de las CNN, ya que ponen de manifiesto que se debe equilibrar el rendimiento y la seguridad de los datos que se aporten a las CNN para el entrenamiento de los modelos. Para ello, proponen diferentes enfoques innovadores de varias investigaciones, destacando el aprendizaje autosupervisado, el aprendizaje federado y la IA explicable, que buscan mejorar el rendimiento de los modelos, aumentar la transparencia en la toma de decisiones y proteger los datos privados de los pacientes).
 
 Asimismo, se resalta el potencial que aportan los diferentes métodos para abordar el problema de la falta de datos en las imágenes médicas. Estos avances, junto con los avances en CNN, podrían favorecer una mayor accesibilidad, equidad y eficacia en la aplicación de la inteligencia artificial en el ámbito médico.
 
@@ -558,6 +556,54 @@ Para cada conjunto de datos, se obtuvieron diferentes resultados. En el caso de 
 Además, este estudio aplicó Grad-CAM para resaltar las regiones de la imagen en las que se centra cada modelo. Revelaron que esta técnica tiende a preferir arquitecturas CNN frente a los ViT, ya que esta última presenta limitaciones para resaltar regiones pequeñas.
 
 A partir de estos resultados, los autores demostraron que según el problema que se quiera resolver, se deberán utilizar arquitecturas diferentes. Asimismo, también puede variar según el método de interpretabilidad que se aplique.
+
+\subsubsection{Métricas de evaluación y criterio clínico}
+\label{subsub:metricas_evaluacion}
+
+Para evaluar de forma objetiva y homogénea los modelos desarrollados a lo largo de los distintos bloques experimentales, todas las predicciones sobre el conjunto de prueba se analizan a partir de la \textbf{matriz de confusión} binaria. Dado que la clase positiva ($1$) corresponde a \textit{neumonía} y la negativa ($0$) a \textit{no neumonía}, cada radiografía evaluada tras aplicar el umbral de decisión ($\tau = 0{,}5$) queda clasificada en una de cuatro categorías:
+
+\begin{itemize}
+    \item \textbf{Verdaderos Positivos ($VP$):} pacientes con neumonía correctamente diagnosticados como positivos.
+    \item \textbf{Verdaderos Negativos ($VN$):} pacientes sanos correctamente clasificados como negativos.
+    \item \textbf{Falsos Positivos ($FP$, error de tipo I):} pacientes sanos que el modelo marca erróneamente como sospechosos de neumonía.
+    \item \textbf{Falsos Negativos ($FN$, error de tipo II):} pacientes con neumonía que el modelo clasifica erróneamente como sanos.
+\end{itemize}
+
+A partir de estos cuatro recuentos se calculan las métricas empleadas en las tablas de resultados de la Sección~4:
+
+\begin{itemize}
+    \item \textbf{Exactitud (\textit{Accuracy}):} mide la proporción global de radiografías clasificadas correctamente sobre el total de muestras ($N = VP + VN + FP + FN$):
+    \begin{equation}
+        \text{Accuracy} = \frac{VP + VN}{VP + VN + FP + FN}
+    \end{equation}
+    Aunque ofrece una visión general del rendimiento, por sí sola no distingue entre los dos tipos de error.
+
+    \item \textbf{Sensibilidad (\textit{Recall} o tasa de verdaderos positivos):} indica qué fracción de los pacientes realmente enfermos logra detectar el sistema:
+    \begin{equation}
+        \text{Recall} = \frac{VP}{VP + FN}
+    \end{equation}
+    \textbf{Es la métrica prioritaria en este proyecto.} En un entorno de cribado radiológico, los errores tienen un coste clínico profundamente asimétrico: un falso positivo ($FP$) conlleva una revisión adicional por parte del radiólogo, mientras que un falso negativo ($FN$) implica dar de alta sin tratamiento a un paciente con infección pulmonar activa. Maximizar la sensibilidad equivale directamente a minimizar los $FN$.
+
+    \item \textbf{Especificidad (\textit{Specificity} o tasa de verdaderos negativos):} mide la capacidad del modelo para identificar correctamente a los pacientes sanos sin generar falsas alarmas:
+    \begin{equation}
+        \text{Especificidad} = \frac{VN}{VN + FP}
+    \end{equation}
+    Permite controlar que una alta sensibilidad no se obtenga a costa de clasificar indiscriminadamente radiografías sanas como patológicas.
+
+    \item \textbf{Precisión (\textit{Precision} o valor predictivo positivo):} cuantifica qué proporción de las radiografías etiquetadas como neumonía por el modelo corresponden realmente a casos positivos:
+    \begin{equation}
+        \text{Precision} = \frac{VP}{VP + FP}
+    \end{equation}
+
+    \item \textbf{Puntuación $F_1$ (\textit{$F_1$-score}):} corresponde a la media armónica entre precisión y sensibilidad, penalizando los desequilibrios extremos entre ambas:
+    \begin{equation}
+        F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\,VP}{2\,VP + FP + FN}
+    \end{equation}
+
+    \item \textbf{Área bajo la curva ROC (AUC-ROC):} la curva ROC (\textit{Receiver Operating Characteristic}) representa la sensibilidad frente a la tasa de falsos positivos ($1 - \text{Especificidad}$) al variar el umbral de decisión $\tau \in [0, 1]$. Su integral, el \textbf{AUC-ROC} $\in [0{,}5;\, 1{,}0]$, mide la capacidad discriminativa global del modelo con independencia del umbral elegido (probabilidad de que el clasificador asigne mayor puntuación a una radiografía con neumonía que a una sana tomadas al azar). Por este motivo se utiliza como métrica objetivo en la optimización de hiperparámetros (\texttt{val\_auc}).
+
+    \item \textbf{Brecha de sobreajuste (\textit{generalization gap}):} para cuantificar el grado de memorización al final del entrenamiento se evalúa la diferencia entre el rendimiento en entrenamiento y en validación ($\text{Acc}_{\text{train}} - \text{Acc}_{\text{val}}$ y $\text{Loss}_{\text{val}} - \text{Loss}_{\text{train}}$). Valores positivos elevados evidencian sobreajuste (\textit{overfitting}), valores próximos a cero indican buena generalización y valores ligeramente negativos pueden aparecer cuando el entrenamiento se realiza sobre imágenes perturbadas mediante aumento de datos o con \textit{Dropout} activo frente a una validación sobre imágenes limpias.
+\end{itemize}
 
 
 % --- 3. IMPLEMENTACIÓN ---
@@ -600,7 +646,15 @@ Para la lectura y acondicionamiento inicial de las imágenes se diseñó la func
 \item \textbf{Codificación binaria de etiquetas:} transforma las categorías textuales a valores numéricos, asignando el valor $1$ a la clase \texttt{neumonia} y el valor $0$ a la clase \texttt{no-neumonia}.
 \end{enumerate}
 
-La función devuelve dos arrays de numpy, uno de ellos con el arreglo de las imágenes procesadas y el otro con las etiquetas correspondientes en valores numéricos. Para una valoración visual, en el propio \textit{notebook} se genera una visualización comparativa de muestras de cada clase utilizando \texttt{matplotlib.pyplot}.
+La función devuelve dos arrays de numpy, uno de ellos con el arreglo de las imágenes procesadas y el otro con las etiquetas correspondientes en valores numéricos. Para una valoración visual, en el propio \textit{notebook} se genera una visualización comparativa de muestras de cada clase utilizando \texttt{matplotlib.pyplot}, tal como se muestra en la Figura~\ref{fig:imagenes_preprocesadas}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/13_imagenes_preprocesadas}
+\caption{Muestras comparativas de radiografías de tórax preprocesadas ($180 \times 180$ píxeles en escala de grises) correspondientes a las clases \textit{no neumonía} y \textit{neumonía}.}
+\label{fig:imagenes_preprocesadas}
+\end{figure}
+
 
 \subsubsection{Particionado del Conjunto de Datos}
 
@@ -614,13 +668,14 @@ Para evaluar la capacidad de generalización de la red y prevenir el sobreajuste
 \item \textbf{Pruebas:} reservado exclusivamente para la evaluación final del modelo entrenado frente a datos no observados anteriormente.
 \end{itemize}
 
-El particionado se ha realizado en dos fases: en primer lugar, se reserva un $20\%$ del total de muestras para el conjunto de pruebas (\texttt{X\_test}, \texttt{y\_test}). Del $80\%$ restante, se destina un $15\%$ al conjunto de validación (\texttt{X\_val}, \texttt{y\_val}), asignando la fracción resultante al conjunto de entrenamiento (\texttt{X\_train}, \texttt{y\_train}).
+El particionado se ha realizado en dos fases: en primer lugar, se reserva un $20\%$ del total de muestras para el conjunto de pruebas (\texttt{X\_test}, \texttt{y\_test}). Del $80\%$ restante, se destina un $15\%$ del total original (el $18{,}75\%$ del subconjunto restante) al conjunto de validación (\texttt{X\_val}, \texttt{y\_val}), asignando la fracción resultante al conjunto de entrenamiento (\texttt{X\_train}, \texttt{y\_train}).
 
 \subsubsection{Adecuación Dimensional para Keras y Tensorflow}
 
 Por último, dado que el motor de ejecución Keras y Tensorflow exige que las capas convolucionales bidimensionales reciban tensores de 4 dimensiones con el formato $(\text{muestras}, \text{alto}, \text{ancho}, \text{canales})$, y considerando que las imágenes en escala de grises generadas poseen originalmente 3 dimensiones $(\text{muestras}, 180, 180)$, se aplica una transformación de forma (\textit{reshape}) para añadir explícitamente el canal de color $(\text{muestras}, 180, 180, 1)$.
 
-Tras esta transformación, las estructuras de datos quedan completamente optimizadas para ser introducidas en la arquitectura de la red convolucional.
+Tras esta transformación, las estructuras de datos quedan completamente optimizadas y se almacenan en Google Drive en formato binario de NumPy (\texttt{.npy}) mediante la función \texttt{np.save} (\texttt{X\_train}, \texttt{y\_train}, \texttt{X\_val}, \texttt{y\_val}, \texttt{X\_test} y \texttt{y\_test}). De este modo, todos los \textit{notebooks} posteriores cargan exactamente las mismas particiones sin repetir el preprocesado, asegurando la reproducibilidad y una comparativa justa entre todos los modelos.
+
 \newpage
 \subsection{Modelo base}
 \label{subsec:modelo_base}
@@ -674,7 +729,7 @@ El modelo se compila con los siguientes hiperparámetros:
 
 El entrenamiento se realiza durante 6 épocas con un \emph{batch size} de 32, utilizando el conjunto de validación para monitorizar la generalización y detectar posibles signos de sobreajuste a través de la brecha entre las curvas de pérdida de entrenamiento y validación. Este modelo base servirá como referencia frente a la cual comparar, en el Bloque~3, las distintas variantes de \emph{data augmentation} propuestas.
 \newpage
-\subsection{Data augmentation}
+\subsection{Data augmentation} \label{subsec:data_augmentation}
 
 El desarrollo de esta etapa se documenta e implementa en el notebook \texttt{03\_data\_augmentation.ipynb}. Su objetivo es aplicar técnicas de procesamiento digital de imágenes estudiadas en la asignatura para ampliar la variedad del conjunto de entrenamiento y mejorar la generalización respecto al modelo base.
 
@@ -816,21 +871,28 @@ Todas las variantes se comparan con el modelo base en la Sección 4 bajo el prot
 \subsection{Regularización y optimización de hiperparámetros}
 En las etapas anteriores se ha realizado el preprocesado de las radiografías, se ha definido una arquitectura CNN base y se ha mitigado parcialmente el sobreajuste mediante técnicas de \textit{Data Augmentation}. No obstante, para maximizar la capacidad de generalización del modelo sobre datos no vistos y reducir aún más la brecha entre entrenamiento y validación, en esta fase se incorporan mecanismos de regularización y se realiza una búsqueda sistemática de hiperparámetros (\textit{hyperparameter tuning}).
 
-\subsubsection{Espacio de búsqueda y regularización L2}
+\subsubsection{Espacio de búsqueda, regularización y optimizadores}
+
 Para automatizar la selección de la configuración óptima se ha empleado la librería \texttt{keras\_tuner} mediante una estrategia de búsqueda aleatoria (\texttt{RandomSearch}), tomando como métrica objetivo el área bajo la curva ROC en validación (\texttt{val\_auc}). Se ha priorizado \texttt{val\_auc} frente a otras métricas como el \textit{recall} para evaluar la capacidad discriminativa global del clasificador sin incentivar soluciones triviales que clasifiquen todas las muestras como positivas.
 
-Para ello, se ha definido la función \texttt{build\_model}, que toma la arquitectura base diseñada en la sección \ref{subsec:modelo_base} e introduce distintos grados de regularización y parámetros de optimización:
+Para ello, se ha definido la función \texttt{build\_model}, que toma la arquitectura base diseñada en la Sección~\ref{subsec:modelo_base} e incorpora tres mecanismos de regularización y dos algoritmos de optimización adaptativa:
 
 \begin{itemize}
-    \item \textbf{Regularización L2 (\textit{weight decay}):} Se aplica sobre los núcleos de las capas convolucionales y la capa densa oculta evaluando valores $\lambda \in \{0, 10^{-4}, 10^{-3}\}$. Esta técnica incorpora un término de penalización a la función de pérdida proporcional a la suma del cuadrado de los pesos:
+    \item \textbf{Regularización $L_2$ (\textit{weight decay}) \hyperlink{ref:22}{[22]}:} se aplica sobre los núcleos de las capas convolucionales y la capa densa oculta evaluando valores $\lambda \in \{0, 10^{-4}, 10^{-3}\}$. Esta técnica incorpora a la función de pérdida un término proporcional a la suma del cuadrado de los pesos:
     \begin{equation}
         \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{BCE}} + \lambda \sum_{i} w_i^2
     \end{equation}
-    Al penalizar los pesos de gran magnitud, se fuerza a la red a distribuir su aprendizaje entre múltiples características visuales en lugar de depender de píxeles aislados o artefactos de las radiografías de entrenamiento, reduciendo así el riesgo de \textit{overfitting}.
-    
-    \item \textbf{Normalización por lotes (\textit{Batch Normalization}) y \textit{Dropout}:} Se evalúa de forma booleana la inclusión de capas de \texttt{BatchNormalization} antes de las activaciones ReLU para estabilizar las distribuciones internas durante el entrenamiento, junto con una capa de \texttt{Dropout} (con tasas entre $0.2$ y $0.5$) previa a la salida sigmoide para evitar la coadaptación de neuronas en el bloque denso.
-    
-    \item \textbf{Optimizador y tasa de aprendizaje:} Se exploran los optimizadores \texttt{Adam} y \texttt{RMSprop} combinados con tasas de aprendizaje $\eta \in \{10^{-3}, 5 \cdot 10^{-4}, 10^{-4}\}$, apoyados por los \textit{callbacks} \texttt{EarlyStopping} y \texttt{ReduceLROnPlateau} para detener el entrenamiento cuando la pérdida de validación deja de mejorar.
+    Durante el descenso por gradiente, la derivada de este término añade una fuerza de decaimiento ($-2\eta\lambda w_i$) que penaliza con mayor intensidad los pesos de gran magnitud, forzando a la red a distribuir su aprendizaje entre múltiples características visuales en lugar de memorizar artefactos aislados.
+
+    \item \textbf{Normalización por lotes (\textit{Batch Normalization}):} se evalúa de forma booleana su inclusión tras las capas lineales (\texttt{Conv2D} y \texttt{Dense}) y \textbf{antes} de las activaciones \texttt{ReLU}. Para cada lote de entrenamiento $B$ (de $32$ imágenes), esta capa normaliza las activaciones $x_i$ utilizando la media ($\mu_B$) y la varianza ($\sigma_B^2$) del lote actual, y posteriormente aplica una transformación afín con dos parámetros entrenables ($\gamma$ y $\beta$) para preservar la capacidad expresiva de la red:
+    \begin{equation}
+        \hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \qquad y_i = \gamma \hat{x}_i + \beta
+    \end{equation}
+    Su colocación previa a \texttt{ReLU} mantiene las activaciones centradas en torno a cero, evitando el bloqueo de neuronas en la región negativa y estabilizando las distribuciones internas entre capas (\textit{internal covariate shift}). Mientras que en entrenamiento emplea los estadísticos de cada lote (introduciendo además un ligero ruido regularizador), en validación e inferencia utiliza los promedios móviles acumulados durante el entrenamiento (\textit{moving mean} y \textit{moving variance}).
+
+    \item \textbf{\textit{Dropout}:} se incorpora antes de la capa de salida sigmoide evaluando tasas de desactivación $p \in \{0{,}2; 0{,}3; 0{,}4; 0{,}5\}$. Durante cada paso de entrenamiento, la capa anula aleatoriamente una fracción $p$ de las neuronas de la capa oculta \texttt{Dense(128)} (escalando las activaciones restantes por $\frac{1}{1-p}$), mientras que en validación y prueba todas las neuronas permanecen activas. Dado que esa capa densa concentra más del $99{,}8\%$ de los parámetros de la arquitectura base, \textit{Dropout} impide la coadaptación entre unidades y obliga a la red a aprender representaciones redundantes.
+
+    \item \textbf{Optimizadores adaptativos (\texttt{RMSprop} y \texttt{Adam}):} se exploran ambos algoritmos combinados con tasas de aprendizaje $\eta \in \{10^{-3}, 5 \cdot 10^{-4}, 10^{-4}\}$. A diferencia del descenso por gradiente estocástico clásico (SGD) con paso fijo, \textbf{RMSprop} mantiene una media móvil exponencial del cuadrado de los gradientes recientes ($v_t = \rho v_{t-1} + (1-\rho)g_t^2$) y divide la tasa de aprendizaje de cada parámetro por $\sqrt{v_t + \epsilon}$, amortiguando las oscilaciones en direcciones con gradientes elevados. Por su parte, \textbf{Adam} combina esa misma normalización adaptativa de segundo orden ($v_t$) con una estimación de primer orden o inercia direccional (\textit{momentum}, $m_t = \beta_1 m_{t-1} + (1-\beta_1)g_t$), acelerando el avance en direcciones consistentes pero pudiendo generar mayor inercia ante cambios bruscos en la tasa de aprendizaje.
 \end{itemize}
 
 \subsubsection{Configuración de \textit{callbacks} y ejecución del \textit{tuner}}
@@ -844,22 +906,12 @@ En este proyecto se emplean dos \textit{callbacks} coordinados sobre la pérdida
     \item \textbf{\textit{Reduce LR on Plateau}:} este mecanismo ajusta dinámicamente la tasa de aprendizaje cuando el aprendizaje se estanca en una meseta (\textit{plateau}). Al igual que el anterior, monitoriza \texttt{val\_loss}, pero con una paciencia menor (\texttt{patience=3}): si la pérdida de validación no mejora durante tres épocas seguidas, la tasa de aprendizaje actual se multiplica por un factor de reducción (\texttt{factor=0.2}), estableciendo como cota inferior un valor mínimo de $10^{-6}$ (\texttt{min\_lr=1e-6}). De este modo, si el optimizador oscila cerca de un mínimo sin lograr converger, la reducción del paso permite realizar actualizaciones más precisas de los pesos antes de que llegue a activarse la parada temprana.
 \end{enumerate}
 
-Finalmente, se ejecuta la búsqueda mediante \texttt{tuner.search} utilizando el conjunto de entrenamiento aumentado (\texttt{X\_train}, \texttt{y\_train}) y validando sobre el conjunto de validación original (\texttt{X\_val}, \texttt{y\_val}) con un tamaño de lote de $32$ imágenes. Se configuran $8$ combinaciones aleatorias (\texttt{max\_trials=8}) de hasta $12$ épocas cada una, seleccionando aquella configuración que maximice la métrica objetivo \texttt{val\_auc}.
+Finalmente, se ejecuta la búsqueda mediante \texttt{tuner.search} utilizando el conjunto de entrenamiento aumentado (\texttt{X\_train\_aug}, \texttt{y\_train\_aug}) y validando sobre el conjunto de validación original (\texttt{X\_val}, \texttt{y\_val}) con un tamaño de lote de $32$ imágenes. Se configuran $8$ combinaciones aleatorias (\texttt{max\_trials=8}) de hasta $12$ épocas cada una, seleccionando aquella configuración que maximice la métrica objetivo \texttt{val\_auc}.
 
 Tras obtener la mejor combinación de hiperparámetros, se entrena finalmente la arquitectura de la sección \ref{subsec:modelo_base} con esta nueva configuración durante un máximo de $20$ épocas. Este margen de épocas permite que la red converja adecuadamente tras incorporar la regularización, con la garantía de que, si comienza a producirse sobreajuste, la combinación de \texttt{EarlyStopping} y \texttt{ReduceLROnPlateau} detendrá el proceso y almacenará únicamente los pesos correspondientes a la época con menor pérdida de validación.
-\subsubsection{Evaluación de resultados y conclusión}
-Para evaluar la capacidad de generalización del modelo optimizado sobre datos no vistos, se analiza su rendimiento sobre el conjunto de prueba (\texttt{X\_test}, \texttt{y\_test}). Dado el contexto clínico del problema, se prioriza el comportamiento de la métrica \textit{Recall} sobre la clase positiva (sensibilidad), puesto que en el cribado médico resulta crítico minimizar los falsos negativos para evitar que pacientes con neumonía queden sin diagnosticar.
 
-Los valores obtenidos reflejan un desempeño elevado y equilibrado entre ambas clases: se alcanza una sensibilidad de $\text{Recall}_{\text{neumonía}} = 0.9895$ y una especificidad ($\text{Recall}_{\text{no neumonía}}$) de $0.9876$. Esto confirma que la combinación de aumento de datos, regularización y búsqueda de hiperparámetros permite detectar prácticamente la totalidad de los casos patológicos manteniendo una tasa mínima de falsas alarmas en pacientes sanos.
+Finalmente, el modelo óptimo obtenido se evalúa sobre el conjunto de prueba (\texttt{X\_test}) en la Sección~\ref{subsec:exp_notebook4}.
 
-Con el objetivo de detallar la distribución exacta de aciertos y errores de clasificación, en la Figura~\ref{fig:matriz_confusion_notebook4} se muestra la matriz de confusión obtenida por el modelo final, donde se observa que el clasificador acierta $1039$ de los $1050$ casos con neumonía (registrando únicamente $11$ falsos negativos) y clasifica correctamente $1037$ de los $1050$ casos sanos ($13$ falsos positivos):
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.7\textwidth]{figuras/09_matriz_confusion_notebook4.png}
-\caption{Matriz de confusión del modelo regularizado y optimizado sobre el conjunto de prueba.}
-\label{fig:matriz_confusion_notebook4}
-\end{figure}
 \newpage
 
 \subsection{Arquitectura de artículos científicos}
@@ -897,15 +949,15 @@ el subconjunto generado en el Bloque~3.
 \hline
 \textbf{Referencia} & \textbf{Tipo de modelo} & \textbf{Decisión} & \textbf{Motivo} \\
 \hline
-\textit{Biocybernetics and Biomedical Engineering} 42 (2022) [22] &
+\textit{Biocybernetics and Biomedical Engineering} 42 (2022) \hyperlink{ref:17}{[17]} &
 CNN propia con normalización por lotes y \textit{dropout} en la parte convolucional ($\approx 10^{7}$ parámetros). &
 Descartada (parcialmente) &
-Aporta una idea muy útil ---el \textit{dropout} convolucional, con óptimo en torno al $40\%$ según sus autores--- pero está definida sobre entrada de tres canales, lo que obliga a redimensionar y duplicar el canal y rompe la comparación directa con el resto de bloques. Su hallazgo se recupera como regularización en el Bloque~4. \\
-\textit{Biomedical Signal Processing and Control} 112 (2026) [23] &
+Aporta una idea muy útil (el \textit{dropout} convolucional, con óptimo en torno al $40\%$ según sus autores), pero está definida sobre entrada de tres canales, lo que obliga a redimensionar y duplicar el canal y rompe la comparación directa con el resto de bloques. Su hallazgo se recupera como regularización en el Bloque~4. \\
+\textit{Biomedical Signal Processing and Control} 112 (2026) \hyperlink{ref:9}{[9]} &
 Estudio comparativo de seis redes preentrenadas (ResNet, AlexNet, VGGNet, SqueezeNet, DenseNet, InceptionV3). &
 Descartada &
 No propone una arquitectura propia: todo su desarrollo se basa en \textit{transfer learning} sobre un problema de tres clases. Se reserva como referencia para la Sección~\ref{subsec:transfer}. \\
-\textit{Healthcare Analytics} (2023) [24] &
+\textit{Healthcare Analytics} (2023) \hyperlink{ref:10}{[10]} &
 Conjunto (\textit{ensemble}) de varias CNN diseñadas desde cero que difieren en el tamaño del núcleo de convolución. &
 \textbf{Seleccionada} &
 Diseño propio, entrada en escala de grises compatible con $(180,180,1)$, uso explícito de aumento de datos y una idea arquitectónica ---la diversidad de escalas--- que se puede aislar y evaluar con claridad. \\
@@ -1118,13 +1170,45 @@ El modelo se recompila con una tasa de aprendizaje \textbf{100 veces menor}, $\e
 % --- 4. EXPERIMENTACIÓN ---
 \newpage
 \section{Experimentación y Resultados}
+\subsection{Notebook 1: análisis exploratorio y preprocesado}
+\label{subsec:exp_notebook1}
+
+\subsubsection{Análisis exploratorio del conjunto de datos (EDA)}
+
+La inspección inicial del repositorio descargado (\texttt{gonzajl/neumona-x-rays-dataset}) confirma un total de $10\,498$ radiografías de tórax distribuidas de forma perfectamente equilibrada entre las dos clases del problema: \textbf{$5\,249$ imágenes con neumonía} ($50\%$) y \textbf{$5\,249$ imágenes sin neumonía} ($50\%$), lo que permite abordar el entrenamiento supervisado sin necesidad de remuestreo artificial.
+
+Durante la exploración previa se verificó que todas las imágenes se leyeron correctamente sin archivos corruptos, presentando originalmente resoluciones heterogéneas antes de su estandarización. Tras ejecutar la función \texttt{cargar\_y\_preprocesar}, el conjunto completo queda uniformado en un tensor de dimensión $(10\,498, 180, 180, 1)$ en precisión \texttt{float32} con intensidades normalizadas en el intervalo $[0, 1]$.
+
+\subsubsection{Distribución de las particiones}
+
+Al aplicar el particionado estratificado (\texttt{stratify=y}) en dos etapas, se preserva exactamente la proporción original de clases en los tres subconjuntos resultantes, tal como se recoge en la Tabla~\ref{tab:particiones_dataset}.
+
+\begin{table}[H]
+\centering
+\caption{Distribución de muestras tras el particionado estratificado del conjunto de datos.}
+\label{tab:particiones_dataset}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Subconjunto} & \textbf{Porcentaje} & \textbf{No neumonía (0)} & \textbf{Neumonía (1)} & \textbf{Total} \\
+\midrule
+Entrenamiento (\texttt{X\_train}) & $65\%$ & $3\,412$ & $3\,411$ & $6\,823$ \\
+Validación (\texttt{X\_val})       & $15\%$ & $787$    & $788$    & $1\,575$ \\
+Prueba (\texttt{X\_test})          & $20\%$ & $1\,050$   & $1\,050$   & $2\,100$ \\
+\midrule
+\textbf{Total}                     & $\mathbf{100\%}$ & $\mathbf{5\,249}$ & $\mathbf{5\,249}$ & $\mathbf{10\,498}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Estos tres tensores constituyen la base común e inalterada sobre la que se entrenan, validan y evalúan todos los modelos desarrollados en los bloques siguientes.
+
 \subsection{Notebook 2: modelo base}
 \label{subsec:exp_notebook2}
 
 \subsubsection{Protocolo}
 
 Se entrena la arquitectura propia descrita en la Sección~\ref{subsec:modelo_base} sin
-ninguna técnica de regularización ni aumento de datos, con el fin de establishing
+ninguna técnica de regularización ni aumento de datos, con el fin de establecer
 % (sustituir la palabra anterior por "establecer")
 una \textbf{línea base} frente a la que medir el resto de bloques. La configuración
 empleada es \texttt{Adam} + \texttt{binary\_crossentropy}, $6$ épocas y
@@ -1276,7 +1360,7 @@ favorable}. Las transformaciones geométricas suaves ---rotación, traslación y
 interpolación bilineal--- simulan variaciones reales de posicionamiento del paciente
 sin alterar la validez anatómica, y esa es la razón de que funcionen.
 
-\paragraph{Variante 2 (geométrico $+$ simetría horizontal).}
+\paragraph{Variante 2 (geométrico + simetría horizontal).}
 Añadir \texttt{horizontal\_flip=True} no aporta mejora: la sensibilidad baja
 ligeramente ($0{,}9781$) y la especificidad cae hasta $0{,}8952$, el valor más bajo de
 las cuatro configuraciones. El resultado es interesante porque \textbf{contradice la
@@ -1317,7 +1401,135 @@ bloques posteriores. Las conclusiones de fondo son tres:
     bloque ilustra por qué la métrica de selección no es un detalle menor.
 \end{enumerate}
 \newpage
-\subsection{Notebook 4}
+\subsection{Notebook 4: regularización y optimización de hiperparámetros}
+\label{subsec:exp_notebook4}
+
+\subsubsection{Protocolo}
+
+Partiendo de la arquitectura base del Bloque~2 y del conjunto de entrenamiento
+aumentado generado en el Bloque~3 (\texttt{X\_train\_aug}, $N = 13\,646$ radiografías),
+se incorpora regularización explícita (\textit{weight decay} $L_2$,
+\textit{Batch Normalization} y \textit{Dropout}) y se realiza una búsqueda
+automática de hiperparámetros mediante \texttt{RandomSearch} de \texttt{KerasTuner}.
+Los conjuntos \texttt{X\_val} ($N = 1\,575$) y \texttt{X\_test} ($N = 2\,100$) se
+mantienen intactos y sin aumentar, con semilla global \texttt{230406} y
+\textit{batch size} $32$.
+
+La búsqueda explora $8$ configuraciones (\texttt{max\_trials = 8}, $12$ épocas por prueba) maximizando \texttt{val\_auc} como métrica objetivo, evitando así soluciones degeneradas que maximicen el \textit{Recall} prediciendo siempre la clase positiva, asistida por \texttt{EarlyStopping} (\texttt{monitor='val\_loss'}, \texttt{patience=5}) y \texttt{ReduceLROnPlateau} (\texttt{factor=0.2}, \texttt{patience=3}).
+Posteriormente, la combinación ganadora se reentrena durante $20$ épocas incorporando
+\texttt{ModelCheckpoint} para persistir en Drive los pesos con menor pérdida de
+validación (\texttt{best\_model\_tuning.keras}).
+
+\subsubsection{Resultados de la búsqueda de hiperparámetros}
+
+\begin{table}[H]
+\centering
+\caption{Mejores configuraciones obtenidas por \texttt{RandomSearch} en el Notebook~4.}
+\label{tab:tuner_nb4}
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Trial} & \textbf{Tasa $L_2$ ($\lambda$)} & \textbf{BatchNorm} & \textbf{Dropout} & \textbf{Optimizador / $\eta$} & \textbf{Val AUC} \\
+\midrule
+\textbf{\#5 (Ganador)} & $\mathbf{0{,}001}$ & \textbf{Sí} & $\mathbf{0{,}2}$ & \textbf{RMSprop ($10^{-3}$)}          & $\mathbf{0{,}9973}$ \\
+\#4                    & $0{,}001$          & Sí          & $0{,}2$          & RMSprop ($5 \times 10^{-4}$)          & $0{,}9969$ \\
+\#0                    & $0{,}001$          & Sí          & $0{,}4$          & RMSprop ($5 \times 10^{-4}$)          & $0{,}9966$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los tres mejores ensayos coinciden de forma unánime en tres decisiones estructurales:
+activar la regularización $L_2$ con $\lambda = 0{,}001$, incorporar
+\texttt{BatchNormalization} antes de las activaciones \texttt{ReLU} y emplear
+\texttt{RMSprop} como optimizador, completando el diseño óptimo con un
+\textit{Dropout} moderado de $0{,}2$ y tasa de aprendizaje inicial $\eta = 10^{-3}$.
+
+\subsubsection{Resultados cuantitativos}
+
+\begin{table}[H]
+\centering
+\caption{Rendimiento del modelo regularizado y optimizado sobre \texttt{X\_test}.}
+\label{tab:resultados_nb4}
+\begin{tabular}{lc}
+\toprule
+\textbf{Métrica} & \textbf{Valor} \\
+\midrule
+Exactitud (Accuracy)              & $0{,}9886$ \\
+Precisión                         & $0{,}9876$ \\
+Sensibilidad (Recall)             & $\mathbf{0{,}9895}$ \\
+$F_1$-score                       & $0{,}9886$ \\
+Especificidad                     & $0{,}9876$ \\
+AUC-ROC                           & $\mathbf{0{,}9973}$ \\
+\midrule
+Falsos negativos (FN)             & $\mathbf{11}$ \\
+Falsos positivos (FP)             & $\mathbf{13}$ \\
+\midrule
+Brecha de sobreajuste (Acc.\ train $-$ val) & $+0{,}0178$ \\
+Brecha de sobreajuste (Loss val $-$ train)  & $+0{,}0768$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figuras/09_matriz_confusion_notebook4.png}
+\caption{Matriz de confusión del modelo regularizado y optimizado sobre el conjunto de prueba.}
+\label{fig:matriz_confusion_notebook4}
+\end{figure}
+
+Asimismo, en la Figura~\ref{fig:curvas_notebook4} se muestra la evolución de la pérdida y del AUC en entrenamiento y validación a lo largo de las $20$ épocas del reentrenamiento final con la configuración ganadora.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/14_graficas_notebook4.png}
+\caption{Curvas de evolución de la pérdida (\textit{binary crossentropy}) y del área bajo la curva ROC (AUC) durante el reentrenamiento final.}
+\label{fig:curvas_notebook4}
+\end{figure}
+
+\subsubsection{Análisis}
+
+El modelo optimizado supone un salto cualitativo respecto a los bloques anteriores,
+resolviendo el compromiso entre sensibilidad y especificidad observado en el
+Bloque~3. Mientras que la Variante~1 de aumento de datos mantenía los $21$ falsos
+negativos a costa de elevar los falsos positivos, la combinación de regularización
+y ajuste de hiperparámetros \textbf{reduce los falsos negativos casi a la mitad
+(de $21$ a $11$, con $\text{Recall} = 0{,}9895$)} y, simultáneamente, eleva la
+especificidad hasta $0{,}9876$ (solo $13$ falsos positivos sobre $1\,050$ pacientes
+sanos). La AUC-ROC alcanza $0{,}9973$, confirmando una separación casi perfecta entre
+ambas clases.
+
+La sinergia entre los hiperparámetros seleccionados explica esta mejora:
+\begin{itemize}
+    \item \textbf{Penalización $L_2$ ($\lambda = 0{,}001$) y \textit{Dropout} ($0{,}2$):}
+    dado que la capa \texttt{Dense(128)} concentra más del $99{,}8\%$ de los
+    parámetros de la red, acotar la norma cuadrática de los pesos y desactivar
+    aleatoriamente el $20\%$ de las unidades evita que la arquitectura memorice
+    artefactos locales de las radiografías aumentadas.
+    \item \textbf{\textit{Batch Normalization} y planificación dinámica del paso:}
+    como se observa en la Figura~\ref{fig:curvas_notebook4}, durante la primera época del reentrenamiento final las estadísticas móviles de
+    \texttt{BatchNormalization} aún no han convergido (\texttt{val\_accuracy} $= 0{,}5003$),
+    pero se estabilizan de inmediato en la segunda época ($0{,}9346$). Posteriormente,
+    cuando el aprendizaje se estanca entre las épocas $2$ y $5$, la intervención de
+    \texttt{ReduceLROnPlateau} en la época $6$ ($\eta: 10^{-3} \rightarrow 2 \times 10^{-4}$)
+    impulsa la exactitud en validación de $0{,}8895$ a $0{,}9759$. La ausencia de
+    inercia direccional (\textit{momentum}) en \texttt{RMSprop} facilita esta adaptación
+    inmediata sin oscilaciones.
+    \item \textbf{Convergencia estable hasta la época $20$:} a partir de la época $13$
+    el modelo alcanza el $100\%$ de acierto en entrenamiento, pero la pérdida total
+    continúa descendiendo (de $0{,}0510$ a $0{,}0125$) debido a que el optimizador sigue
+    reduciendo el término de penalización $L_2$, logrando que \texttt{val\_loss}
+    descienda de forma monótona hasta su mínimo en la época $20$ ($0{,}0893$).
+\end{itemize}
+
+
+
+\subsubsection{Conclusión del bloque}
+
+La regularización explícita y la optimización de hiperparámetros consolidan la
+arquitectura propia como un clasificador clínico altamente fiable ($F_1 = 0{,}9886$, $11$ falsos negativos y $13$ falsos positivos), superando ampliamente tanto al modelo
+base como al uso aislado de aumento de datos. El modelo definitivo queda almacenado
+en \texttt{best\_model\_tuning.keras} como referencia propia frente a las estrategias
+de \textit{Transfer Learning} abordadas en los bloques siguientes.
 \newpage
 \subsection{Notebook 5}
 \newpage
@@ -1546,5 +1758,15 @@ Registro detallado del trabajo individual acumulado hasta completar las 50 horas
 \smallskip
 
 \noindent \hypertarget{ref:22}{[22]} Aders Krogh, John A. Hertz. \textit{A Simple Weight Decay Can Improve Generalization}. URL \url{https://proceedings.neurips.cc/paper/1991/file/8eefcfdf5990e441f0fb6f3fad709e21-Paper.pdf}.
+
+\noindent \hypertarget{ref:24}{[24]} Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov. Dropout: A simple way to prevent neural networks from overfitting. \textit{Journal of Machine Learning Research}, 15(56):1929--1958, 2014. URL \url{http://jmlr.org/papers/v15/srivastava14a.html}.
+
+\smallskip
+
+\noindent \hypertarget{ref:25}{[25]} Sergey Ioffe and Christian Szegedy. Batch normalization: Accelerating deep network training by reducing internal covariate shift. In \textit{Proceedings of the 32nd International Conference on Machine Learning (ICML)}, volume 37, pages 448--456, 2015. URL \url{https://proceedings.mlr.press/v37/ioffe15.html}.
+
+\smallskip
+
+\noindent \hypertarget{ref:26}{[26]} Diederik P. Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In \textit{3rd International Conference on Learning Representations (ICLR)}, 2015. URL \url{https://arxiv.org/abs/1412.6980}.
 
 \end{document}
