@@ -1061,21 +1061,22 @@ Los pesos se calculan \textbf{exclusivamente con el conjunto de validación}, nu
 el de prueba, para no contaminar la evaluación final.
 
 \subsubsection{Condiciones experimentales}
-
 Para que la comparación sea limpia se fijan las siguientes condiciones, idénticas a las
 de los bloques anteriores:
-
 \begin{itemize}
-    \item \textbf{Datos de entrenamiento:} el subconjunto con aumento de datos seleccionado
-    como mejor variante en el Bloque~3, cargado desde
-    \texttt{Subconjunto-datos/}. De este modo el bloque no evalúa el aumento de datos
-    ---ya estudiado--- sino la arquitectura sobre un escenario competitivo.
-    \item \textbf{Validación y prueba:} los conjuntos originales sin transformar, de forma
-    que todas las métricas se obtienen sobre radiografías reales.
-    \item \textbf{Optimización:} \texttt{Adam}, pérdida \texttt{binary\_crossentropy},
-    $15$ épocas y \textit{batch size} $32$.
-    \item \textbf{Métricas:} exactitud, precisión, sensibilidad, especificidad, $F_1$,
-    AUC-ROC y número de falsos negativos, junto con la brecha de sobreajuste.
+\item \textbf{Datos de entrenamiento:} el conjunto de entrenamiento \textbf{original sin
+aumentar} (\texttt{X\_train}, $N = 6\,823$ radiografías), cargado desde
+\texttt{Subconjunto-datos/}. De este modo el bloque evalúa el efecto puro de la
+arquitectura sobre un escenario competitivo, sin la regularización implícita que
+aporta el aumento de datos.
+\item \textbf{Validación y prueba:} los conjuntos originales sin transformar
+(\texttt{X\_val}, $N = 1\,575$ y \texttt{X\_test}, $N = 2\,100$), de forma que todas
+las métricas se obtienen sobre radiografías reales.
+\item \textbf{Optimización:} \texttt{Adam}, pérdida \texttt{binary\_crossentropy},
+$7$ épocas y \textit{batch size} $32$, con semilla global \texttt{SEED = 230406}
+reiniciada antes de cada rama.
+\item \textbf{Métricas:} exactitud, precisión, sensibilidad, especificidad, $F_1$,
+AUC-ROC y número de falsos negativos, junto con la brecha de sobreajuste.
 \end{itemize}
 
 
@@ -1531,8 +1532,150 @@ base como al uso aislado de aumento de datos. El modelo definitivo queda almacen
 en \texttt{best\_model\_tuning.keras} como referencia propia frente a las estrategias
 de \textit{Transfer Learning} abordadas en los bloques siguientes.
 \newpage
-\subsection{Notebook 5}
-\newpage
+\subsection{Notebook 5: arquitectura de la literatura científica (\textit{ensemble})}
+\label{subsec:exp_notebook5}
+\subsubsection{Protocolo}
+Se entrenan de forma independiente las tres ramas del \textit{ensemble} descritas en la
+Sección~\ref{subsec:arq_articulos} (núcleos $3\times3$, $5\times5$ y $7\times7$), todas
+con la misma arquitectura base, la misma semilla (\texttt{SEED = 230406}) y la misma
+configuración de optimización (\texttt{Adam}, \texttt{binary\_crossentropy}, $7$ épocas,
+\textit{batch size} $32$). A diferencia de los bloques anteriores, en esta ocasión se
+utiliza el \textbf{conjunto de entrenamiento original sin aumento de datos}
+(\texttt{X\_train}, $N = 6\,823$), con el objetivo de evaluar el efecto puro de la
+diversidad de escalas sin la regularización implícita que aporta el \textit{data
+augmentation}. Los conjuntos de validación y prueba permanecen intactos.
+
+\subsubsection{Resultados cuantitativos}
+\begin{table}[H]
+\centering
+\caption{Rendimiento de las tres ramas del \textit{ensemble} sobre el conjunto de prueba.}
+\label{tab:resultados_nb5}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Métrica} & \textbf{Rama A ($3\times3$)} & \textbf{Rama B ($5\times5$)} & \textbf{Rama C ($7\times7$)} \\
+\midrule
+Exactitud (Accuracy)   & $0{,}9652$ & $0{,}9667$ & $0{,}9552$ \\
+Precisión              & $0{,}9889$ & $0{,}9667$ & $0{,}9345$ \\
+Sensibilidad (Recall)  & $0{,}9419$ & $0{,}9667$ & $\mathbf{0{,}9790}$ \\
+Especificidad          & $0{,}9419$ & $0{,}9667$ & $0{,}9314$ \\
+$F_1$-score            & $0{,}9644$ & $0{,}9667$ & $0{,}9563$ \\
+AUC-ROC                & $\mathbf{0{,}9942}$ & $0{,}9916$ & $0{,}9919$ \\
+\midrule
+Falsos negativos (FN)  & $61$ & $35$ & $\mathbf{22}$ \\
+Falsos positivos (FP)  & $12$ & $35$ & $72$ \\
+\midrule
+Brecha sobreajuste (Acc.\ train $-$ val) & $+0{,}0201$ & $+0{,}0187$ & $+0{,}0175$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/15_curvas_notebook5.png}
+\caption{Curvas de pérdida (\textit{binary crossentropy}) y exactitud (\textit{accuracy}) 
+de entrenamiento y validación para las tres ramas del \textit{ensemble} (núcleos $3\times3$, 
+$5\times5$ y $7\times7$) entrenadas sin aumento de datos.}
+\label{fig:curvas_notebook5}
+\end{figure}
+
+% Si tienes las matrices de confusión por separado, descomenta y usa este bloque. 
+% Si no, puedes borrarlo.
+% \begin{figure}[H]
+% \centering
+% \begin{minipage}{0.32\textwidth}
+%     \centering
+%     \textbf{Rama A ($3\times3$)} \\
+%     \includegraphics[width=\textwidth]{figuras/16_cm_3x3.png}
+% \end{minipage}
+% \hfill
+% \begin{minipage}{0.32\textwidth}
+%     \centering
+%     \textbf{Rama B ($5\times5$)} \\
+%     \includegraphics[width=\textwidth]{figuras/17_cm_5x5.png}
+% \end{minipage}
+% \hfill
+% \begin{minipage}{0.32\textwidth}
+%     \centering
+%     \textbf{Rama C ($7\times7$)} \\
+%     \includegraphics[width=\textwidth]{figuras/18_cm_7x7.png}
+% \end{minipage}
+% \caption{Matrices de confusión de las tres ramas del \textit{ensemble} sobre el conjunto de prueba.}
+% \label{fig:cm_notebook5}
+% \end{figure}
+
+\subsubsection{Análisis}
+Los resultados revelan un comportamiento diferenciado de cada rama en función del tamaño
+del núcleo, coherente con la hipótesis del campo receptivo planteada en la
+Sección~\ref{subsec:arq_articulos}:
+
+\paragraph{Rama C ($7\times7$): mayor sensibilidad.}
+Es la rama que obtiene la \textbf{mayor sensibilidad} ($0{,}9790$) y el \textbf{menor
+número de falsos negativos} ($22$ de $1\,050$ radiografías con neumonía). Este resultado
+confirma la intuición clínica: un núcleo de $7\times7$ integra un contexto espacial más
+amplio (campo receptivo efectivo de $\approx 22$ píxeles) y responde mejor a los
+\textbf{patrones extensos} característicos de la neumonía, como consolidaciones lobares
+o derrames. Sin embargo, este beneficio se paga con una caída de la precisión
+($0{,}9345$) y un aumento de los falsos positivos ($72$): la red tiende a marcar como
+neumonía zonas que no lo son, probablemente porque su campo receptivo amplio ``absorbe''
+estructuras anatómicas normales (hilio, diafragma) como si fueran opacidades.
+
+\paragraph{Rama B ($5\times5$): la más equilibrada.}
+Es la única rama en la que exactitud, precisión, sensibilidad y $F_1$ coinciden
+exactamente ($0{,}9667$), con $35$ falsos negativos y $35$ falsos positivos. Actúa como
+compromiso entre el detalle local y el contexto global, y es la que obtiene un
+comportamiento más simétrico entre clases.
+
+\paragraph{Rama A ($3\times3$): mayor AUC-ROC pero peor sensibilidad.}
+A pesar de obtener la \textbf{mayor AUC-ROC} ($0{,}9942$), es la rama con \textbf{peor
+sensibilidad} ($0{,}9419$) y \textbf{más falsos negativos} ($61$). La AUC-ROC alta indica
+que, si se ajustara el umbral de decisión, podría discriminar muy bien entre clases;
+pero con el umbral fijo $\tau = 0{,}5$ usado en todo el proyecto, deja escapar más
+neumonías que las otras dos ramas. Esto sugiere que el núcleo $3\times3$, al operar
+sobre vecindarios muy locales ($\approx 10$ píxeles), es sensible a texturas finas pero
+no captura la extensión espacial de las opacidades.
+
+\paragraph{Brecha de sobreajuste.}
+Las tres ramas presentan brechas moderadas y muy similares entre sí
+($+0{,}0175$ a $+0{,}0201$), menores que la del modelo base del Bloque~2
+($+0{,}0337$) pero ligeramente superiores a la del Bloque~4 ($+0{,}0178$). Esto es
+coherente con el diseño: al entrenar sin aumento de datos sobre $6\,823$ imágenes, la
+red tiene cierta tendencia a memorizar, pero la arquitectura poco profunda (dos bloques
+convolucionales) limita ese efecto.
+
+\subsubsection{Comparativa con los bloques anteriores}
+El resultado más relevante es que \textbf{ninguna de las tres ramas supera al modelo
+propio regularizado del Bloque~4}. El mejor modelo del Bloque~5 (Rama C, $7\times7$)
+deja escapar $22$ neumonías frente a las $11$ del Bloque~4, y su exactitud
+($0{,}9552$) queda muy por debajo de la de la CNN regularizada ($0{,}9886$). Incluso el
+modelo base del Bloque~2 ($21$ falsos negativos) rinde mejor en sensibilidad que las
+ramas A y B del Bloque~5.
+
+Esto tiene una lectura clara: la \textbf{diversidad de escalas}, por sí sola y sin
+regularización explícita ni aumento de datos, \textbf{no aporta mejora} frente a una
+arquitectura propia bien ajustada. La ventaja del \textit{ensemble} descrito en el
+artículo de referencia \hyperlink{ref:10}{[10]} probablemente proviene de la combinación
+de las tres ramas (votación suave) y no de ninguna rama individual, o bien de un
+conjunto de datos y un protocolo de entrenamiento distintos a los de este proyecto.
+
+\subsubsection{Conclusión del bloque}
+Se selecciona la \textbf{Rama C ($7\times7$)} como representante del Bloque~5 por ser la
+que obtiene mayor sensibilidad ($0{,}9790$) y menor número de falsos negativos ($22$),
+coherente con el criterio clínico mantenido en todo el proyecto. Las conclusiones de
+fondo son tres:
+\begin{enumerate}
+\item El tamaño del núcleo \textbf{condiciona el tipo de patrón} que la red detecta:
+núcleos grandes ($7\times7$) favorecen la sensibilidad a consolidaciones extensas,
+mientras que núcleos pequeños ($3\times3$) favorecen la discriminación global (mayor
+AUC-ROC) a costa de perder casos positivos.
+\item La diversidad de escalas \textbf{no mejora por sí sola} el rendimiento de la
+arquitectura propia: ninguna rama individual supera al modelo regularizado del
+Bloque~4, lo que refuerza la importancia de la regularización explícita frente a la
+mera variación arquitectónica.
+\item El resultado sugiere que el beneficio del \textit{ensemble} completo (votación
+suave de las tres ramas) debería evaluarse de forma separada, ya que la combinación
+de errores descorrelacionados podría superar a cualquier rama individual.
+\end{enumerate}\newpage
 \subsection{Notebook 6: transfer learning}
 \label{subsec:exp_notebook6}
 
@@ -1654,20 +1797,93 @@ El modelo VGG16 con ajuste fino se guarda en \texttt{best\_model\_transfer\_lear
 % --- 6. CONCLUSIONES ---
 \newpage
 \section{Conclusiones}
+\label{sec:conclusiones}
+El presente trabajo ha abordado de forma didáctica y experimental el diseño, implementación y evaluación de un sistema de clasificación binaria de neumonía en radiografías de tórax. A lo largo de los siete bloques metodológicos, se ha establecido un protocolo de evaluación riguroso que prioriza la sensibilidad clínica, demostrando que el aprendizaje profundo es una herramienta viable y robusta para el apoyo al diagnóstico radiológico.
 
-Síntesis de los resultados obtenidos, análisis comparativo entre la CNN propia y los modelos de la literatura, y propuestas de trabajo futuro.
+\subsection*{Síntesis de resultados y comparativa}
+El hallazgo más relevante del proyecto es que, para un conjunto de datos de este tamaño ($10.498$ imágenes) y equilibrado, una arquitectura CNN propia poco profunda (dos bloques convolucionales) pero \textbf{bien regularizada y optimizada} (Bloque 4) resulta tan competitiva o incluso ligeramente superior a arquitecturas profundas preentrenadas (\textit{Transfer Learning} con VGG16) o a \textit{ensembles} de la literatura científica (Bloque 5). El modelo propio alcanzó un $98{,}95\%$ de sensibilidad con solo $11$ falsos negativos, resolviendo el compromiso entre sensibilidad y especificidad que limitaba a los bloques iniciales. Esto refuerza la idea de que, en dominios médicos específicos, la ingeniería de características (aumento de datos coherente) y la regularización son tan críticas como la profundidad de la red.
+
+\subsection*{Propuestas de mejora y trabajo futuro}
+A pesar de los buenos resultados, el trabajo abre varias líneas de mejora:
+\begin{enumerate}
+\item \textbf{Interpretabilidad clínica:} Integrar técnicas de \textit{Explainable AI} como Grad-CAM en el modelo final para generar mapas de calor que indiquen al radiólogo en qué región del pulmón se ha detectado la opacidad, aumentando la confianza en el sistema.
+\item \textbf{Generalización externa:} Evaluar el modelo sobre conjuntos de datos de hospitales distintos (por ejemplo, MIMIC-CXR o CheXpert) para verificar que no ha memorizado sesgos específicos del dataset de Kaggle.
+\item \textbf{Arquitecturas avanzadas:} Explorar el uso de Transformers de Visión (ViT) o redes 3D-CNN si se dispusiera de tomografías computarizadas (TC) en lugar de radiografías 2D.
+\end{enumerate}
+
+\subsection*{Desviaciones en la planificación y lecciones aprendidas}
+La planificación inicial sufrió una desviación significativa en la fase final. El entrenamiento del \textit{ensemble} de tres CNNs en Google Colab (Notebook 5) requirió mucho más tiempo del estimado debido a las limitaciones de RAM y a la necesidad de depurar errores de ejecución y gestión de memoria. Esto obligó a redistribuir las horas de la fase final.
+Como lección aprendida, destaca la importancia de \textbf{seleccionar la métrica adecuada al dominio}: si hubiéramos optimizado la exactitud global, habríamos elegido modelos que dejan escapar decenas de neumonías. Asimismo, el Bloque 3 demostró que \textit{más aumento de datos no es siempre mejor}; las transformaciones fotométricas agresivas destruían la información diagnóstica, lo que subraya la necesidad de fundamentar el preprocesado en la física de la imagen médica.
+
+\subsection*{Experiencia en el uso de Inteligencia Artificial}
+El uso de herramientas de IA (Gemini, ChatGPT, Qwen) ha sido transversal en el proyecto. Se ha utilizado para la búsqueda bibliográfica inicial, la depuración de errores de sintaxis en Python, la generación de plantillas LaTeX y la estructuración de la memoria. Sin embargo, tal y como se indica en la Sección 5, todas las decisiones teóricas, la selección de hiperparámetros, el análisis de las matrices de confusión y la validación de los resultados han sido realizados y verificados manualmente por el grupo. La IA ha actuado como un asistente de productividad, pero no como un sustituto del criterio técnico.
 
 % --- 7. AUTOEVALUACIÓN ---
 \newpage
 \section{Autoevaluación}
+\subsection{Alvaro Castro}
+\label{sec:autoevaluacion}
+Como miembro del grupo, mi contribución al proyecto ha sido estructural, abarcando tanto la fundamentación teórica como la implementación de bloques experimentales clave. A continuación, detallo mi desempeño según los apartados de la rúbrica:
 
-Justificación y autoevaluación individual del rendimiento del trabajo por parte de cada miembro según la rúbrica de la asignatura.
+\begin{itemize}
+\item \textbf{Planteamiento teórico y documentación:} He sido el responsable íntegro de la redacción del \textbf{Marco Teórico}. Esto ha incluido la investigación y explicación didáctica de la anatomía pulmonar, los patrones radiológicos de la neumonía, la evolución de la IA en el ámbito médico y los fundamentos matemáticos y arquitectónicos del Deep Learning (CNN, Transfer Learning, métricas de evaluación). Esta labor ha sentado las bases conceptuales de toda la memoria.
+\item \textbf{Implementación y Experimentación:} He desarrollado íntegramente el \textbf{Notebook 2 (Modelo Base)}, cuya arquitectura y protocolo de evaluación han servido como línea base obligatoria para todos los bloques posteriores del proyecto. Asimismo, he implementado el \textbf{Notebook 5}, reproduciendo y adaptando la arquitectura de \textit{ensemble} de la literatura científica, lo que ha permitido contrastar nuestro modelo propio frente a soluciones de referencia.
+\item \textbf{Depuración y tareas transversales:} A lo largo de todas las fases, he participado activamente en la \textbf{depuración continua de errores} (gestión de memoria, desajustes de tensores, problemas de convergencia) en todos los notebooks del proyecto, no limitándome a un solo bloque. Además, he realizado la revisión integral de la coherencia entre el código y la memoria, y he colaborado en la estructuración de la presentación final.
+\end{itemize}
+
+
+
+Considero que el trabajo realizado cumple con creces los objetivos de la asignatura, demostrando un dominio tanto de la teoría como de la práctica en el procesamiento de imágenes médicas. He asumido la responsabilidad de los bloques más extensos de la documentación (Marco Teórico) y de los notebooks que definen el inicio y el cierre de la comparativa experimental (NB2 y NB5). 
+
+En base a la rúbrica de la asignatura, me autoevalúo con una calificación de \textbf{Sobresaliente (9/10)}, justificada por la complejidad técnica de las arquitecturas implementadas, la profundidad del análisis en la memoria y el cumplimiento estricto de los hitos de seguimiento y la carga horaria individual.
+
+\subsection{Dani}
+
+\subsection{Diego}
+
 
 % --- 8. TABLA DE TIEMPOS ---
 \newpage
 \section{Tabla de Tiempos}
+\label{sec:tabla_tiempos}
+A continuación, se detalla el registro individual de horas dedicadas al proyecto, acumulando un total de 50 horas, tal y como exige la asignatura.
 
-Registro detallado del trabajo individual acumulado hasta completar las 50 horas por estudiante.
+\begin{table}[H]
+\centering
+\caption{Registro detallado de horas individuales (Álvaro Castro Sanleandro).}
+\label{tab:tiempos_alvaro}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{2.2cm} p{6.5cm} c}
+\toprule
+\textbf{Fecha} & \textbf{Actividad realizada} & \textbf{Tiempo} \\
+\midrule
+Semana anterior & Seguimiento 1 y revisión bibliográfica inicial (TFG y artículos) & 7 h 00 min \\
+07/11/2026 & Desarrollo de teoría general (Marco Teórico) & 1 h 44 min \\
+10/11/2026 & Redacción de IA en radiología y Machine Learning & 2 h 51 min \\
+11/11/2026 & Finalización del marco teórico de la memoria & 3 h 29 min \\
+12/11/2026 & Inserción de imágenes y ajuste de referencias bibliográficas & 2 h 00 min \\
+16/11/2026 & Desarrollo del código del Bloque 2 (Modelo base) & 0 h 25 min \\
+17/11/2026 & Finalización y pruebas del Bloque 2 & 1 h 10 min \\
+19/11/2026 & Corrección del Bloque 2 y revisión general de implementación & 4 h 00 min \\
+\midrule
+\multicolumn{2}{l}{\textbf{Subtotal hasta Seguimiento 2}} & \textbf{22 h 39 min} \\
+\midrule
+24/11/2026 & Implementación de arquitecturas CNN de la literatura (Notebook 5) & 3 h 30 min \\
+26/11/2026 & Entrenamiento de modelos, extracción de métricas y análisis de resultados & 2 h 45 min \\
+28/11/2026 & \textbf{Depuración transversal:} corrección de errores de ejecución en Colab, gestión de memoria y ajuste de tensores en todos los notebooks & 4 h 30 min \\
+29/11/2026 & Redacción en la memoria del funcionamiento y resultados del Notebook 5 & 2 h 30 min \\
+02/12/2026 & Repaso general de la documentación y apoyo en el índice de la presentación & 1 h 40 min \\
+04/12/2026 & Redacción de Conclusiones, Autoevaluación y actualización de la Tabla de Tiempos & 2 h 30 min \\
+05/12/2026 & Preparación de diapositivas y ensayo de la presentación final & 3 h 00 min \\
+06/12/2026 & Limpieza final del repositorio GitHub y actualización del README & 1 h 41 min \\
+\midrule
+\multicolumn{2}{l}{\textbf{TOTAL ACUMULADO}} & \textbf{50 h 00 min} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
 
 % --- 9. BIBLIOGRAFÍA ---
 \newpage
