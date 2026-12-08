@@ -12,10 +12,7 @@
 \usepackage{float}
 \usepackage{multirow}
 \geometry{margin=2.5cm}
-\usepackage[utf8]{inputenc}
 \usepackage{titlesec}
-\usepackage{graphicx}
-\usepackage{booktabs}
 
 % 1. Activa la numeración hasta el nivel 4 (paragraph)
 \setcounter{secnumdepth}{4}
@@ -62,11 +59,11 @@ urlcolor=cyan
 
 \begin{abstract}
 \noindent
-Este trabajo aborda el diseño, desarrollo y evaluación didáctica de un sistema automatizado para la clasificación de neumonía en radiografías. Partiendo de un conjunto de datos de 10.498 imágenes de Kaggle, se evalúa progresivamente el impacto de distintas técnicas de procesamiento digital de imágenes y aprendizaje profundo a lo largo de 7 bloques metodológicos: desde una arquitectura CNN propia base en escala de grises, aumento de datos, regularización y optimización, hasta la evaluación de modelos de papers y Transfer Learning. El documento ofrece una fundamentación autocontenida y didáctica del método.
+Este trabajo aborda el diseño, desarrollo y evaluación didáctica de un sistema automatizado para la clasificación de neumonía en radiografías. Partiendo de un conjunto de datos de 10.498 imágenes de Kaggle, se evalúa progresivamente el impacto de distintas técnicas de procesamiento digital de imágenes y aprendizaje profundo a lo largo de 6 bloques metodológicos: desde una arquitectura CNN propia base en escala de grises, aumento de datos, regularización y optimización, hasta la evaluación de modelos de papers y Transfer Learning. El documento ofrece una fundamentación autocontenida y didáctica del método.
 \end{abstract}
 
 \noindent
-\textbf{Palabras clave:} IA,Deep Learning,Pooling, CNN, Neumonía, Radiografía de Tórax, Data Augmentation, Transfer Learning.
+\textbf{Palabras clave:} IA, Deep Learning, Pooling, CNN, Neumonía, Radiografía de Tórax, Data Augmentation, Transfer Learning.
 
 \newpage
 \tableofcontents
@@ -82,25 +79,25 @@ España no es ajena a esta realidad, presentando una elevada tasa de ingresos ho
 
 Con el objetivo de contribuir a la resolución de este problema, las técnicas de aprendizaje profundo surgen como un soporte fundamental. Su capacidad para procesar grandes volúmenes de imágenes médicas de forma rápida y objetiva permite asistir al personal sanitario en la detección precoz de la patología.
 
-En este trabajo se aborda el diseño, desarrollo y evaluación de un modelo para la clasificación binaria de neumonía a partir de radiografías de tórax , utilizando un conjunto de datos estandarizado de 10.498 imágenes proveniente de Kaggle. Para ello, el estudio se estructura de forma didáctica a lo largo de 8 bloques metodológicos progresivos: desde la construcción e implementación de una red neuronal convolucional  propia desde cero en escala de grises, pasando por la aplicación de técnicas de aumento de datos, regularización y optimización de hiperparámetros, hasta la evaluación comparativa frente a modelos de papers y arquitecturas de transfer learning.
+En este trabajo se aborda el diseño, desarrollo y evaluación de un modelo para la clasificación binaria de neumonía a partir de radiografías de tórax, utilizando un conjunto de datos estandarizado de 10.498 imágenes proveniente de Kaggle. Para ello, el estudio se estructura de forma didáctica a lo largo de 6 bloques metodológicos progresivos: desde la construcción e implementación de una red neuronal convolucional  propia desde cero en escala de grises, pasando por la aplicación de técnicas de aumento de datos, regularización y optimización de hiperparámetros, hasta la evaluación comparativa frente a modelos de papers y arquitecturas de transfer learning.
 
-El propósito principal es identificar el modelo que mejor se adapte al problema y sirva como herramienta de diagnóstico. Asimismo, el protocolo de evaluación prioriza la maximización de la sensibilidad recall, garantizando la reducción crítica de falsos negativos en el entorno clínico. Para asegurar una comparativa justa, los modelos se evalúan inicialmente bajo un protocolo común de métricas y validación, realizando posteriormente un fine-tuning sobre la arquitectura de mejor rendimiento.
+El propósito principal es identificar el modelo que mejor se adapte al problema y sirva como herramienta de diagnóstico. Asimismo, el protocolo de evaluación prioriza la maximización de la sensibilidad (\textit{recall}), garantizando la reducción crítica de falsos negativos en el entorno clínico. Para asegurar una comparativa justa, los modelos se evalúan inicialmente bajo un protocolo común de métricas y validación, realizando posteriormente un fine-tuning sobre la arquitectura de mejor rendimiento.
 \subsection{Motivación}
-La motivación de este trabajo parte del hecho de que la neumonia es una enfermedad que se presenta en un gran numero de personas de todas las edades.
+La motivación de este trabajo parte del hecho de que la neumonía es una enfermedad que se presenta en un gran número de personas de todas las edades.
 
-En este sentido, en lugar de centrarse únicamente en el tratamiento de la enfermedad, es importante obtener herramientas que ayuden a los profesionales sanitarios a anticiparse a la progresión de la enfermedad, ya que identificarlas en fases iniciales permite actuar con mayor rapidez y reducir su impacto en la calidad de vida de los pacientes.
+En este sentido, en lugar de centrarse únicamente en el tratamiento de la enfermedad, es importante obtener herramientas que ayuden a los profesionales sanitarios a anticiparse a la progresión de la enfermedad, ya que identificarla en fases iniciales permite actuar con mayor rapidez y reducir su impacto en la calidad de vida de los pacientes.
 
 Por otro lado, el avance de la inteligencia artificial ofrece una gran oportunidad para desarrollar herramientas que apoyen a los profesionales sanitarios a realizar diagnósticos y contribuyan a la detección más eficiente de la enfermedad.
 
-Por ello, en este trabajo se quiere encontrar un modelo que pueda apoyar a los profesionales sanitarios en la detección temprana de la patología, el objetivo es contribuir a mejorar la calidad de vida de los pacientes.
+Por ello, en este trabajo se quiere encontrar un modelo que pueda apoyar a los profesionales sanitarios en la detección temprana de la patología; el objetivo es contribuir a mejorar la calidad de vida de los pacientes.
 \subsection{Objetivos del trabajo}
 Mediante la realización del presente trabajo, se espera conseguir los siguientes objetivos:
 
 \begin{itemize}
     \item Estudiar y comparar diferentes modelos de clasificación basados en aprendizaje profundo.
-    \item Evaluar los resultados de ambos escenarios.
+    \item Evaluar y contrastar los resultados obtenidos en cada bloque experimental.
     \item Diseñar y ejecutar una evaluación experimental de los modelos propuestos, con el fin de analizar su rendimiento y validar su correcto funcionamiento.
-    \item Aplicar técnicas de visualización que permitan identificar las regiones de la imagen más relevantes para la predicción del modelo.
+    \item Analizar e interpretar el comportamiento de los modelos mediante curvas de aprendizaje y matrices de confusión.
     \item Encontrar los mejores hiperparámetros para el modelo seleccionado.
 \end{itemize}
 % --- 2. PLANTEAMIENTO TEÓRICO ---
@@ -127,7 +124,7 @@ La neumonía es una infección respiratoria agudizada que desencadena un proceso
 
 \paragraph{La Neumonía}
 
-La neumonía representa una de las infecciones infecciosas más severas a nivel global, constituyendo una causa principal de mortalidad en niños menores de cinco años y ancianos \hyperlink{ref:9}{[9, 18]}. Su prevalencia e impacto clínico son especialmente críticos en poblaciones vulnerables: niños pequeños, adultos mayores de 65 años, pacientes inmunodeprimidos y personas con enfermedades crónicas preexistentes \hyperlink{ref:9}{[9]}.
+La neumonía representa una de las infecciones respiratorias más severas a nivel global, constituyendo una causa principal de mortalidad en niños menores de cinco años y ancianos \hyperlink{ref:9}{[9, 18]}. Su prevalencia e impacto clínico son especialmente críticos en poblaciones vulnerables: niños pequeños, adultos mayores de 65 años, pacientes inmunodeprimidos y personas con enfermedades crónicas preexistentes \hyperlink{ref:9}{[9]}.
 
 \paragraph{Lesiones Fundamentales y Patrones Radiológicos}
 
@@ -137,7 +134,7 @@ En la práctica clínica radiológica se distinguen dos patrones morfológicos p
 
 \begin{itemize}
 \item \textbf{Neumonía Bacteriana:} Caracterizada por una opacidad densa, homogénea y bien delimitada que afecta a un lóbulo o segmento pulmonar completo, frecuentemente acompañada de broncograma aéreo \hyperlink{ref:17}{[17]}.
-\item \textbf{Neumonía Vírica:} Se manifiesta como un infiltrado reticulonodular difuso y bilateral a lo largo de las paredes parietales e intersticiales, sin una delimitación lobar nítida \hyperlink{ref:17}{[17]}.
+\item \textbf{Neumonía Vírica:} Se manifiesta como un infiltrado reticulonodular difuso y bilateral a lo largo de las paredes alveolares e intersticiales, sin una delimitación lobar nítida \hyperlink{ref:17}{[17]}.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -238,7 +235,7 @@ En palabras de Christian Janiesch, Patrick Zschech y Kai Heinrich \hyperlink{ref
 
 "Los problemas y tareas de aprendizaje automático se clasifican principalmente en tres categorías generales debido a la señal y la retroalimentación que se introducen en el sistema de aprendizaje." Como indica Isonkobong Christopher Udousoro \hyperlink{ref:13}{[13]}.
 
-Sin embargo, suele ser necesaria la asistencia humana para indicarles a los algoritmos la forma en la que deben aprender, lo que es conocido como aprendizaje supervisado. Para ello es necesario tener conocimiento previo para usar como base en predicciones o toma de decisiones. Por contra, el aprendizaje no supervisado es aquel en el que solo tenemos datos de entrada sin conocimientos previos. En su defecto, buscan estructura y patrones en los datos, aunque no estén etiquetados, por lo que se debe de buscar alguna forma de estructurarlos.
+Sin embargo, suele ser necesaria la asistencia humana para indicarles a los algoritmos la forma en la que deben aprender, lo que es conocido como aprendizaje supervisado. Para ello es necesario tener conocimiento previo para usar como base en predicciones o toma de decisiones. Por contra, el aprendizaje no supervisado es aquel en el que solo tenemos datos de entrada sin conocimientos previos. En su defecto, buscan estructura y patrones en los datos, aunque no estén etiquetados, por lo que se debe buscar alguna forma de estructurarlos.
 
 Podríamos destacar que los algoritmos van aprendiendo conforme se van creando los modelos, y por tanto obtienen mayor eficacia con el paso del tiempo, pues está en mejora constante si seguimos iterando el entrenamiento. Esta conciencia que van tomando es la que está detrás de procesos como las recomendaciones que nos hace Amazon a raíz de comprar un producto \hyperlink{ref:15}{[15]}.
 
@@ -267,7 +264,7 @@ Cada capa recibe los datos, los transforma y los pasa a la siguiente, con el obj
 \label{fig:tipo_capas}
 \end{figure}
 
-Sin embargo, para que los modelos de Deep Learning sean precisos, necesitan grandes cantidades de datos para entrenar. Por ejemplo, en el caso de la retinopatía diabética, para que sea preciso a la hora de determinar el diagnóstico, requiere de múltiples imágenes de cada clase. Esto puede ser un obstáculo ya que hay veces que no se tiene acceso a datos extensos. Por otro lado, cuanto mayor sea la calidad de los datos y la potencia de cálculo, más exacta será las predicciones. Ya que sin un buen entrenamiento, la red no aprende.
+Sin embargo, para que los modelos de Deep Learning sean precisos, necesitan grandes cantidades de datos para entrenar. Por ejemplo, en el caso de la retinopatía diabética, para que sea preciso a la hora de determinar el diagnóstico, requiere de múltiples imágenes de cada clase. Esto puede ser un obstáculo ya que hay veces que no se tiene acceso a datos extensos. Por otro lado, cuanto mayor sea la calidad de los datos y la potencia de cálculo, más exactas serán las predicciones. Ya que sin un buen entrenamiento, la red no aprende.
 
 El Deep Learning está revolucionando la automatización de procesos en el campo de la salud, ya que sus capacidades para el diagnóstico preciso y rápido, han permitido que los profesionales de salud puedan brindar más atención y mejorar los resultados de los pacientes.
 
@@ -450,7 +447,7 @@ I = \begin{bmatrix}
 Max Pooling (ventana 2x2, stride 2) & $[8, 7, 5, 8]$ \\
 Average Pooling (ventana 2x2, stride 2) & $[5, 3, 3, 4]$ \\
 Global Max Pooling & $[8]$ \\
-Global Average Pooling & $[3,75]$ \\
+Global Average Pooling & $[3{,}75]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -533,7 +530,7 @@ El impacto del aprendizaje profundo en imágenes médicas ha adquirido un papel 
 
 En este sentido, en \hyperlink{ref:12}{[12]} se realiza un análisis de cómo las redes convolucionales (CNN) han transformado significativamente numerosos campos, incluido el de las imágenes médicas, destacando su aplicación y rendimiento en diferentes campos médicos, como son oncología, neurología, cardiología, neumología, oftalmología, dermatología y ortopedia. El objetivo de este artículo es proporcionar información del uso de las CNN en el ámbito médico, con el fin de utilizarlas en sistemas de inteligencia artificial para mejorar el diagnóstico y la toma de decisiones clínicas. Los autores determinan que las CNN han demostrado un gran potencial en el análisis de imágenes médicas, contribuyendo a la detección precoz de enfermedades. Además, permiten realizar flujos de trabajo automatizados y una mayor toma de decisiones clínicas.
 
-Sin embargo, existen varios puntos que se deben tener en cuenta a la hora de hacer uso de las CNN, ya que ponen de manifiesto que se debe equilibrar el rendimiento y la seguridad de los datos que se aporten a las CNN para el entrenamiento de los modelos. Para ello, proponen diferentes enfoques innovadores de varias investigaciones, destacando el aprendizaje autosupervisado, el aprendizaje federado y la IA explicable, que buscan mejorar el rendimiento de los modelos, aumentar la transparencia en la toma de decisiones y proteger los datos privados de los pacientes).
+Sin embargo, existen varios puntos que se deben tener en cuenta a la hora de hacer uso de las CNN, ya que ponen de manifiesto que se debe equilibrar el rendimiento y la seguridad de los datos que se aporten a las CNN para el entrenamiento de los modelos. Para ello, proponen diferentes enfoques innovadores de varias investigaciones, destacando el aprendizaje autosupervisado, el aprendizaje federado y la IA explicable, que buscan mejorar el rendimiento de los modelos, aumentar la transparencia en la toma de decisiones y proteger los datos privados de los pacientes.
 
 Asimismo, se resalta el potencial que aportan los diferentes métodos para abordar el problema de la falta de datos en las imágenes médicas. Estos avances, junto con los avances en CNN, podrían favorecer una mayor accesibilidad, equidad y eficacia en la aplicación de la inteligencia artificial en el ámbito médico.
 
@@ -610,7 +607,7 @@ A partir de estos cuatro recuentos se calculan las métricas empleadas en las ta
 \newpage
 \section{Implementación}
 
-El desarrollo experimental del proyecto se articula en siete bloques metodológicos secuenciales (correspondientes a los siete \textit{notebooks} implementados). Esta estructura iterativa permite evaluar de forma controlada el impacto de cada técnica sobre el rendimiento del sistema:
+El desarrollo experimental del proyecto se articula en seis bloques metodológicos secuenciales (correspondientes a los seis \textit{notebooks} implementados). Esta estructura iterativa permite evaluar de forma controlada el impacto de cada técnica sobre el rendimiento del sistema:
 
 \begin{enumerate}
 \item \textbf{Análisis exploratorio de datos y preprocesado:} estudio preliminar de la distribución de las clases y calidad de las imágenes del conjunto de datos. En este módulo se implementa el flujo de preprocesado, obteniendo los conjuntos de datos necesarios para el posterior entrenamiento de los modelos.
@@ -632,7 +629,7 @@ El desarrollo experimental del proyecto se articula en siete bloques metodológi
 
 La etapa de preprocesado de los datos de entrenamiento se documenta e implementa en el \textit{notebook} \texttt{01\_eda\_y\_preprocesado.ipynb}. Este procedimiento resulta fundamental para asegurar la estabilidad numérica del modelo, optimizar la convergencia durante el entrenamiento y adecuar la estructura de los datos a los requerimientos de la CNN. Para su desarrollo se han utilizado las librerías de Python: \texttt{cv2}, \texttt{numpy}, \texttt{matplotlib}, \texttt{sklearn} y \texttt{os}.
 
-El conjunto de datos original procede del repositorio público de Kaggle \texttt{gonzajl/neumona-x-rays-dataset}. Mediante la API de Kaggle, los archivos se descargan y descomprimen en la ruta local \texttt{./dataset/dataset}, estructurándose internamente en dos directorios: \texttt{neumonía} y \texttt{no-neumonía}.
+El conjunto de datos original procede del repositorio público de Kaggle \texttt{gonzajl/neumona-x-rays-dataset} \hyperlink{ref:8}{[8]}. Mediante la API de Kaggle, los archivos se descargan y descomprimen en la ruta local \texttt{./dataset/dataset}, estructurándose internamente en dos directorios: \texttt{neumonía} y \texttt{no-neumonía}.
 
 \subsubsection{Carga, Redimensionado y Normalización}
 
@@ -680,7 +677,7 @@ Tras esta transformación, las estructuras de datos quedan completamente optimiz
 \subsection{Modelo base}
 \label{subsec:modelo_base}
 
-Como punto de partida del estudio experimental se define una \{arquitectura CNN base en escala de grises con entrada $(180, 180, 1)$,  esta estrategia es diseñada para ser lo suficientemente ligera como para entrenar en tiempos razonables en Google Colab en el anterior notebook de preprocesado
+Como punto de partida del estudio experimental se define una arquitectura CNN base en escala de grises con entrada $(180, 180, 1)$, diseñada para ser lo suficientemente ligera como para entrenarse en tiempos razonables en Google Colab a partir de las particiones generadas en el bloque de preprocesado.
 
 \subsubsection*{Arquitectura}
 
@@ -739,7 +736,7 @@ El \textbf{Aumento de Datos (\textit{Data Augmentation})} consiste en generar ar
 Al aumentar artificialmente el tamaño y la diversidad del conjunto de entrenamiento, la CNN ve en cada época (\textit{epoch}) una versión ligeramente distinta de cada imagen, aportando tres beneficios directos:
 \begin{enumerate}
     \item \textbf{Evita el sobreajuste (\textit{overfitting}):} Dificulta que la red memorice las imágenes de entrenamiento y le obliga a aprender características invariantes.
-    \item \textbf{Multiplica el conjunto de entrenamiento:} Del mismo modo que en conjuntos pequeños (por ejemplo, de 2.900 imágenes) ver una versión distinta cada época multiplica los datos disponibles, sobre nuestro conjunto \texttt{X\_train} extraído de las 10.498 radiografías de Kaggle [8] permite entrenar la CNN con mucha mayor variedad sin necesitar más capturas reales.
+    \item \textbf{Multiplica el conjunto de entrenamiento:} Del mismo modo que en conjuntos pequeños (por ejemplo, de 2.900 imágenes) ver una versión distinta cada época multiplica los datos disponibles, sobre nuestro conjunto \texttt{X\_train} extraído de las 10.498 radiografías de Kaggle \hyperlink{ref:8}{[8]} permite entrenar la CNN con mucha mayor variedad sin necesitar más capturas reales.
     \item \textbf{Mejora la generalización:} Ayuda a estabilizar y mejorar las métricas sobre los conjuntos de validación (\texttt{X\_val}) y prueba (\texttt{X\_test}).
 \end{enumerate}
 
@@ -750,7 +747,7 @@ Aunque el aumento de datos es muy efectivo, siempre debe tener sentido según el
 \end{itemize}
 
 \subsubsection{Estudio y selección de transformaciones geométricas (Tema 5)}
-Según el Tema 5 de la asignatura [21, 23], una transformación geométrica es una función $T$ que modifica la relación espacial entre los píxeles de una imagen, $T(x,y) = (x', y')$, dividiéndose en lineales y no lineales.
+Según el Tema 5 de la asignatura , una transformación geométrica es una función $T$ que modifica la relación espacial entre los píxeles de una imagen, $T(x,y) = (x', y')$, dividiéndose en lineales y no lineales.
 
 \paragraph{Transformaciones geométricas lineales}
 Transforman rectas en rectas y se expresan en forma matricial mediante coordenadas homogéneas (hasta 8 grados de libertad):
@@ -760,21 +757,21 @@ Transforman rectas en rectas y se expresan en forma matricial mediante coordenad
 Según las propiedades que preservan, se clasifican en: \textbf{Rígidas} (preservan distancias y ángulos) $\subset$ \textbf{Semejanza} (preservan ángulos y proporciones) $\subset$ \textbf{Afines} (preservan paralelismo, 6 grados de libertad con $g=0, h=0$) $\subset$ \textbf{Proyectivas} (preservan colinealidad, 8 grados de libertad). Dentro de las afines, analizamos cada operación:
 
 \begin{enumerate}
-    \item \textbf{Rotación (\texttt{rotation\_range}) --- Rígida [SELECCIONADA: rotaciones leves de $5^\circ$ a $15^\circ$]:}
+    \item \textbf{Rotación (\texttt{rotation\_range}) - Rígida [SELECCIONADA: rotaciones leves de $5^\circ$ a $15^\circ$]:}
     Respecto al centro geométrico de la imagen $(x_c, y_c)$, viene dada por:
     \begin{equation}
         M_{\text{rot}} = \begin{pmatrix} \cos(\theta) & -\text{sen}(\theta) & x_c \\ \text{sen}(\theta) & \cos(\theta) & y_c \\ 0 & 0 & 1 \end{pmatrix}
     \end{equation}
     \textit{Justificación:} A diferencia de las flores ($40^\circ$), una radiografía se realiza con el paciente derecho, aunque puede presentar una leve inclinación postural. Aplicamos rotaciones leves ($\theta \in [-10^\circ, +10^\circ]$ o $15^\circ$) para mantener el sentido clínico.
 
-    \item \textbf{Traslación (\texttt{width\_shift\_range}, \texttt{height\_shift\_range}) --- Rígida [SELECCIONADA: $5\%$ a $10\%$]:}
+    \item \textbf{Traslación (\texttt{width\_shift\_range}, \texttt{height\_shift\_range}) - Rígida [SELECCIONADA: $5\%$ a $10\%$]:}
     Desplaza los píxeles según el vector $(t_x, t_y)$:
     \begin{equation}
         M_{\text{tras}} = \begin{pmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1 \end{pmatrix}
     \end{equation}
     \textit{Justificación:} Descentra ligeramente la radiografía para que la CNN aprenda a localizar la neumonía independientemente de su posición exacta. Reducimos el $20\%$ de las flores a un $5\%\text{--}10\%$ para no dejar parte de los pulmones fuera de la matriz de $180 \times 180$.
 
-    \item \textbf{Re-escalado o Zoom (\texttt{zoom\_range}) --- Afín / Semejanza [SELECCIONADA: $10\%$ a $15\%$]:}
+    \item \textbf{Re-escalado o Zoom (\texttt{zoom\_range}) - Afín / Semejanza [SELECCIONADA: $10\%$ a $15\%$]:}
     Operador definido por los factores $(\lambda, \mu)$:
     \begin{equation}
         M_{\text{escala}} = \begin{pmatrix} \lambda & 0 & 0 \\ 0 & \mu & 0 \\ 0 & 0 & 1 \end{pmatrix}
@@ -782,13 +779,13 @@ Según las propiedades que preservan, se clasifican en: \textbf{Rígidas} (prese
     Cuando $\lambda = \mu > 1$ amplía la imagen y cuando $\lambda = \mu < 1$ la reduce, conservando las proporciones.
     \textit{Justificación:} Simula distintos tamaños de caja torácica y pequeñas variaciones de distancia al tomar la placa, manteniendo $\lambda = \mu$ para no deformar los pulmones.
 
-    \item \textbf{Simetría o Reflexión (\texttt{horizontal\_flip}, \texttt{vertical\_flip}) --- Rígida [VERTICAL DESCARTADA / HORIZONTAL EN PRUEBA]:}
+    \item \textbf{Simetría o Reflexión (\texttt{horizontal\_flip}, \texttt{vertical\_flip}) - Rígida [VERTICAL DESCARTADA / HORIZONTAL EN PRUEBA]:}
     \begin{equation}
         M_{\text{sim}} = \begin{pmatrix} \pm 1 & 0 & 0 \\ 0 & \pm 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
     \end{equation}
-    \textit{Justificación:} El \textbf{flip vertical se descarta} (\texttt{vertical\_flip=False}) porque pondría los pulmones boca abajo, algo inexistente en validación y test. El \textbf{flip horizontal} refleja la imagen de izquierda a derecha: aunque invierte la posición del corazón, los artículos de referencia [9, 17, 18] lo utilizan porque las opacidades de neumonía tienen el mismo aspecto en ambos pulmones, por lo que se evaluará como variante experimental.
+    \textit{Justificación:} El \textbf{flip vertical se descarta} (\texttt{vertical\_flip=False}) porque pondría los pulmones boca abajo, algo inexistente en validación y test. El \textbf{flip horizontal} refleja la imagen de izquierda a derecha: aunque invierte la posición del corazón, los artículos de referencia \hyperlink{ref:9}{[9]}\hyperlink{ref:17}{[17]}\hyperlink{ref:18}{[18]} lo utilizan porque las opacidades de neumonía tienen el mismo aspecto en ambos pulmones, por lo que se evaluará como variante experimental.
 
-    \item \textbf{Sesgo (\texttt{shear\_range}) y Transformación Proyectiva --- Afín y Proyectiva [DESCARTADAS o sesgo mínimo]:}
+    \item \textbf{Sesgo (\texttt{shear\_range}) y Transformación Proyectiva Afín y Proyectiva [DESCARTADAS o sesgo mínimo]:}
     El sesgo empuja la imagen mediante los coeficientes $s_v$ y $s_h$:
     \begin{equation}
         M_{\text{sesgo}} = \begin{pmatrix} 1 & s_v & 0 \\ s_h & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
@@ -797,7 +794,7 @@ Según las propiedades que preservan, se clasifican en: \textbf{Rígidas} (prese
 \end{enumerate}
 
 \paragraph{Transformaciones geométricas no lineales y métodos de interpolación}
-En el Tema 5 [21] se estudian tres transformaciones no lineales (no expresables en forma matricial): \textbf{Swirl} (rotación en remolino en torno a $(x_c, y_c)$ que decrece con el radio $r = \sqrt{d_x^2 + d_y^2}$ hasta $r_{\max}$), \textbf{Ripper} (distorsión sinusoidal $\hat{x} = x + a_x \text{sen}(2\pi y/\tau_x)$, $\hat{y} = y + a_y \text{sen}(2\pi x/\tau_y)$) y \textbf{Distorsión esférica} (efecto de lente esférica de radio $r_{\max}$ e índice $p$). \textbf{Se descartan todas} porque ondulan o retuercen las costillas y los pulmones creando artefactos irreales.
+En el Tema 5 \hyperlink{ref:26}{[26]} se estudian tres transformaciones no lineales (no expresables en forma matricial): \textbf{Swirl} (rotación en remolino en torno a $(x_c, y_c)$ que decrece con el radio $r = \sqrt{d_x^2 + d_y^2}$ hasta $r_{\max}$), \textbf{Ripper} (distorsión sinusoidal $\hat{x} = x + a_x \text{sen}(2\pi y/\tau_x)$, $\hat{y} = y + a_y \text{sen}(2\pi x/\tau_y)$) y \textbf{Distorsión esférica} (efecto de lente esférica de radio $r_{\max}$ e índice $p$). \textbf{Se descartan todas} porque ondulan o retuercen las costillas y los pulmones creando artefactos irreales.
 
 Por otra parte, dado que las imágenes son señales discretas pero las transformaciones geométricas operan en el plano continuo, cuando una coordenada transformada cae en valores no enteros es necesario aplicar \textbf{interpolación} (Tema 5) [21]:
 \begin{itemize}
@@ -810,7 +807,7 @@ Por otra parte, dado que las imágenes son señales discretas pero las transform
 \end{itemize}
 
 \subsubsection{Estudio y selección de transformaciones de intensidad (Tema 2)}
-Según el Tema 2 [21, 22], el histograma representa las frecuencias $n_k$ de cada nivel de gris $r_k$, y el \textbf{histograma normalizado} $p(r_k) = \frac{n_k}{N}$ estima su probabilidad. Las transformaciones de intensidad operan píxel a píxel modificando únicamente su nivel de gris: $s = T(r)$.
+Según el Tema 2 \hyperlink{ref:26}{[26]}, el histograma representa las frecuencias $n_k$ de cada nivel de gris $r_k$, y el \textbf{histograma normalizado} $p(r_k) = \frac{n_k}{N}$ estima su probabilidad. Las transformaciones de intensidad operan píxel a píxel modificando únicamente su nivel de gris: $s = T(r)$.
 
 \begin{itemize}
     \item \textbf{Transformaciones lineales ($T(r) = \alpha \cdot r + \beta$) [SELECCIONADAS en rangos suaves]:}
@@ -820,7 +817,7 @@ Según el Tema 2 [21, 22], el histograma representa las frecuencias $n_k$ de cad
 \end{itemize}
 
 \subsubsection{Estudio de ruido y filtros en el dominio espacial (Tema 3)}
-En el Tema 3 [21, 22], un filtro espacial actúa sobre un entorno vecindad $\mathcal{N}(x,y)$ de cada píxel: $g(x,y) = T(f(u,v))$ para $(u,v) \in \mathcal{N}(x,y)$. Evaluamos su papel en el aumento de datos:
+En el Tema 3 \hyperlink{ref:26}{[26]}, un filtro espacial actúa sobre un entorno vecindad $\mathcal{N}(x,y)$ de cada píxel: $g(x,y) = T(f(u,v))$ para $(u,v) \in \mathcal{N}(x,y)$. Evaluamos su papel en el aumento de datos:
 
 \begin{itemize}
     \item \textbf{Modelos de ruido:} El \textbf{ruido impulsivo o sal y pimienta} (impulsos blancos y negros aislados) \textbf{se descarta}, ya que los puntos blancos («sal») sobre el fondo oscuro pulmonar simularían falsos infiltrados (si existiese en origen, se eliminaría mediante el \textbf{filtro estadístico ordenado de la mediana}, operación no lineal que ordena la vecindad y toma el valor central conservando los bordes mejor que los filtros mínimo o máximo). Por el contrario, el \textbf{ruido aditivo gaussiano}, $g(x,y) = f(x,y) + r(x,y)$ con distribución normal $p(z) = \frac{1}{\sqrt{2\pi}\sigma} e^{-(z-\bar{z})^2 / 2\sigma^2}$, modela el ruido electrónico de los sensores; aplicado con desviación $\sigma$ muy baja como variante experimental, evita que la CNN memorice píxeles aislados.
@@ -859,7 +856,7 @@ Sobel, Canny, Laplaciano & Tema 3 (Realce) & \textbf{NO} & Dejar solo bordes eli
 \subsubsection{Implementación del pipeline y metodología experimental}
 El flujo de procesamiento (\textit{pipeline}) implementado recibe como entrada los tensores preprocesados en la sección 3.1 y avanza a través de las siguientes etapas:
 \begin{enumerate}
-    \item \textbf{Aplicación exclusiva sobre el conjunto de entrenamiento:} A partir de las particiones generadas (\texttt{X\_train}, \texttt{X\_val}, \texttt{X\_test}) con forma $(muestras, 180, 180, 1)$ y valores normalizados en $[0, 1]$, el generador de aumento de datos se conecta \textbf{únicamente a \texttt{X\_train}}. Los conjuntos de validación y prueba no se transforman para evaluar siempre la red sobre radiografías reales sin alterar.
+    \item \textbf{Aplicación exclusiva sobre el conjunto de entrenamiento:} A partir de las particiones generadas (\texttt{X\_train}, \texttt{X\_val}, \texttt{X\_test}) con forma $(\textit{muestras}, 180, 180, 1)$ y valores normalizados en $[0, 1]$, el generador de aumento de datos se conecta \textbf{únicamente a \texttt{X\_train}}. Los conjuntos de validación y prueba no se transforman para evaluar siempre la red sobre radiografías reales sin alterar.
     \item \textbf{Generación dinámica en cada época:} Siguiendo la estructura de \texttt{ImageDataGenerator} (y capas de aumento de Keras/TensorFlow), no se almacenan copias físicas en disco, sino que en cada época (\textit{epoch}) se generan lotes (\textit{batches}) transformados al vuelo. Para cada radiografía del lote se muestrean aleatoriamente los parámetros geométricos (rotación leve, traslación y zoom), se calcula la imagen mediante \textbf{interpolación bilineal} rellenando los bordes con \texttt{fill\_mode='nearest'}, y posteriormente se aplica el ajuste suave de intensidad (brillo/contraste o gamma) y ruido gaussiano leve, manteniendo los píxeles acotados en $[0, 1]$.
     \item \textbf{Pruebas de variantes y evaluación frente al modelo base:} Manteniendo exactamente la misma arquitectura de CNN propia del Bloque 2, se reentrena el modelo probando tres variantes progresivas: \textbf{Variante 1} (únicamente transformaciones geométricas suaves: rotación, traslación y zoom), \textbf{Variante 2} (añadiendo \texttt{horizontal\_flip=True}) y \textbf{Variante 3} (incorporando variaciones suaves de brillo/contraste del Tema 2 y ruido gaussiano leve del Tema 3).
 \end{enumerate}
@@ -884,15 +881,15 @@ Para ello, se ha definido la función \texttt{build\_model}, que toma la arquite
     \end{equation}
     Durante el descenso por gradiente, la derivada de este término añade una fuerza de decaimiento ($-2\eta\lambda w_i$) que penaliza con mayor intensidad los pesos de gran magnitud, forzando a la red a distribuir su aprendizaje entre múltiples características visuales en lugar de memorizar artefactos aislados.
 
-    \item \textbf{Normalización por lotes (\textit{Batch Normalization}):} se evalúa de forma booleana su inclusión tras las capas lineales (\texttt{Conv2D} y \texttt{Dense}) y \textbf{antes} de las activaciones \texttt{ReLU}. Para cada lote de entrenamiento $B$ (de $32$ imágenes), esta capa normaliza las activaciones $x_i$ utilizando la media ($\mu_B$) y la varianza ($\sigma_B^2$) del lote actual, y posteriormente aplica una transformación afín con dos parámetros entrenables ($\gamma$ y $\beta$) para preservar la capacidad expresiva de la red:
+    \item \textbf{Normalización por lotes (\textit{Batch Normalization}) \hyperlink{ref:24}{[24]}:} se evalúa de forma booleana su inclusión tras las capas lineales (\texttt{Conv2D} y \texttt{Dense}) y \textbf{antes} de las activaciones \texttt{ReLU}. Para cada lote de entrenamiento $B$ (de $32$ imágenes), esta capa normaliza las activaciones $x_i$ utilizando la media ($\mu_B$) y la varianza ($\sigma_B^2$) del lote actual, y posteriormente aplica una transformación afín con dos parámetros entrenables ($\gamma$ y $\beta$) para preservar la capacidad expresiva de la red:
     \begin{equation}
         \hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \qquad y_i = \gamma \hat{x}_i + \beta
     \end{equation}
     Su colocación previa a \texttt{ReLU} mantiene las activaciones centradas en torno a cero, evitando el bloqueo de neuronas en la región negativa y estabilizando las distribuciones internas entre capas (\textit{internal covariate shift}). Mientras que en entrenamiento emplea los estadísticos de cada lote (introduciendo además un ligero ruido regularizador), en validación e inferencia utiliza los promedios móviles acumulados durante el entrenamiento (\textit{moving mean} y \textit{moving variance}).
 
-    \item \textbf{\textit{Dropout}:} se incorpora antes de la capa de salida sigmoide evaluando tasas de desactivación $p \in \{0{,}2; 0{,}3; 0{,}4; 0{,}5\}$. Durante cada paso de entrenamiento, la capa anula aleatoriamente una fracción $p$ de las neuronas de la capa oculta \texttt{Dense(128)} (escalando las activaciones restantes por $\frac{1}{1-p}$), mientras que en validación y prueba todas las neuronas permanecen activas. Dado que esa capa densa concentra más del $99{,}8\%$ de los parámetros de la arquitectura base, \textit{Dropout} impide la coadaptación entre unidades y obliga a la red a aprender representaciones redundantes.
+    \item \textbf{\textit{Dropout} \hyperlink{ref:23}{[23]}:} se incorpora antes de la capa de salida sigmoide evaluando tasas de desactivación $p \in \{0{,}2; 0{,}3; 0{,}4; 0{,}5\}$. Durante cada paso de entrenamiento, la capa anula aleatoriamente una fracción $p$ de las neuronas de la capa oculta \texttt{Dense(128)} (escalando las activaciones restantes por $\frac{1}{1-p}$), mientras que en validación y prueba todas las neuronas permanecen activas. Dado que esa capa densa concentra más del $99{,}8\%$ de los parámetros de la arquitectura base, \textit{Dropout} impide la coadaptación entre unidades y obliga a la red a aprender representaciones redundantes.
 
-    \item \textbf{Optimizadores adaptativos (\texttt{RMSprop} y \texttt{Adam}):} se exploran ambos algoritmos combinados con tasas de aprendizaje $\eta \in \{10^{-3}, 5 \cdot 10^{-4}, 10^{-4}\}$. A diferencia del descenso por gradiente estocástico clásico (SGD) con paso fijo, \textbf{RMSprop} mantiene una media móvil exponencial del cuadrado de los gradientes recientes ($v_t = \rho v_{t-1} + (1-\rho)g_t^2$) y divide la tasa de aprendizaje de cada parámetro por $\sqrt{v_t + \epsilon}$, amortiguando las oscilaciones en direcciones con gradientes elevados. Por su parte, \textbf{Adam} combina esa misma normalización adaptativa de segundo orden ($v_t$) con una estimación de primer orden o inercia direccional (\textit{momentum}, $m_t = \beta_1 m_{t-1} + (1-\beta_1)g_t$), acelerando el avance en direcciones consistentes pero pudiendo generar mayor inercia ante cambios bruscos en la tasa de aprendizaje.
+    \item \textbf{Optimizadores adaptativos (\texttt{RMSprop} y \texttt{Adam}) \hyperlink{ref:25}{[25]}:} se exploran ambos algoritmos combinados con tasas de aprendizaje $\eta \in \{10^{-3}, 5 \cdot 10^{-4}, 10^{-4}\}$. A diferencia del descenso por gradiente estocástico clásico (SGD) con paso fijo, \textbf{RMSprop} mantiene una media móvil exponencial del cuadrado de los gradientes recientes ($v_t = \rho v_{t-1} + (1-\rho)g_t^2$) y divide la tasa de aprendizaje de cada parámetro por $\sqrt{v_t + \epsilon}$, amortiguando las oscilaciones en direcciones con gradientes elevados. Por su parte, \textbf{Adam} combina esa misma normalización adaptativa de segundo orden ($v_t$) con una estimación de primer orden o inercia direccional (\textit{momentum}, $m_t = \beta_1 m_{t-1} + (1-\beta_1)g_t$), acelerando el avance en direcciones consistentes pero pudiendo generar mayor inercia ante cambios bruscos en la tasa de aprendizaje.
 \end{itemize}
 
 \subsubsection{Configuración de \textit{callbacks} y ejecución del \textit{tuner}}
@@ -917,10 +914,8 @@ Finalmente, el modelo óptimo obtenido se evalúa sobre el conjunto de prueba (\
 \subsection{Arquitectura de artículos científicos}
 \label{subsec:arq_articulos}
 
-% TODO: ajustar [22], [23], [24] a la numeración real de la bibliografía.
-
-El quinto experimental abandona el diseño propio y reproduce una arquitectura
-publicada en los articulos que hemos leido para desarollar este trabajo. El objetivo es responder a una pregunta distinta
+El quinto bloque experimental abandona el diseño propio y reproduce una arquitectura
+publicada en los artículos que hemos leído para desarrollar este trabajo. El objetivo es responder a una pregunta distinta
 de las anteriores: hasta ahora se ha medido el efecto de las \textit{técnicas}
 (aumento de datos, regularización, ajuste de hiperparámetros) sobre una misma red;
 aquí se mide el efecto de la \textit{arquitectura} manteniendo fijas todas las demás
@@ -932,8 +927,8 @@ que las diferencias observadas sean atribuibles únicamente al diseño de la red
 
 Se han analizado tres publicaciones candidatas. Los criterios de selección han sido:
 (i) que los autores diseñen una CNN desde cero, y no se limiten a reutilizar
-modelos preentrenados ---requisito del bloque, dado que el \textit{transfer learning}
-se estudia de forma independiente en la siguiente seccion.
+modelos preentrenados, dado que el \textit{transfer learning}
+se estudia de forma independiente en la siguiente sección.
 (ii) la compatibilidad con nuestro formato de entrada $(180, 180, 1)$ en escala de grises;
 (iii) que el artículo describa la arquitectura con suficiente detalle para poder
 reimplementarla; y (iv) que emplee aumento de datos, para poder reutilizar directamente
@@ -960,7 +955,7 @@ No propone una arquitectura propia: todo su desarrollo se basa en \textit{transf
 \textit{Healthcare Analytics} (2023) \hyperlink{ref:10}{[10]} &
 Conjunto (\textit{ensemble}) de varias CNN diseñadas desde cero que difieren en el tamaño del núcleo de convolución. &
 \textbf{Seleccionada} &
-Diseño propio, entrada en escala de grises compatible con $(180,180,1)$, uso explícito de aumento de datos y una idea arquitectónica ---la diversidad de escalas--- que se puede aislar y evaluar con claridad. \\
+Diseño propio, entrada en escala de grises compatible con $(180,180,1)$, uso explícito de aumento de datos y una idea arquitectónica (la diversidad de escalas) que se puede aislar y evaluar con claridad. \\
 \hline
 \end{tabular}
 \end{table}
@@ -988,8 +983,7 @@ núcleos de $3$, $5$ y $7$ respectivamente. En términos clínicos:
     \item El núcleo $5\times5$ actúa como compromiso entre ambos extremos.
 \end{itemize}
 
-Dado que la neumonía no se manifiesta con un único patrón morfológico ---puede aparecer
-como un infiltrado difuso o como una consolidación localizada---, ninguna escala es
+Dado que la neumonía no se manifiesta con un único patrón morfológico, puede aparecer como un infiltrado difuso o como una consolidación localizada, ninguna escala es
 óptima por sí sola. Al combinar ramas con campos receptivos distintos se obtienen
 clasificadores cuyos \textbf{errores están parcialmente descorrelacionados}, que es
 precisamente la condición bajo la cual un \textit{ensemble} mejora a sus componentes
@@ -997,11 +991,7 @@ individuales.
 
 \subsubsection{Arquitectura implementada}
 
-% TODO: contrastar el número exacto de bloques y filtros con la Tabla/Figura del
-% artículo [24] antes de la entrega. Lo descrito aquí es la reimplementación
-% efectuada en el notebook 05, adaptada a la entrada (180,180,1) del proyecto.
-
-Cada rama replica el esquelema del modelo base (Sección~\ref{subsec:modelo_base})
+Cada rama replica el esquema del modelo base (Sección~\ref{subsec:modelo_base})
 sustituyendo únicamente el tamaño del núcleo, lo que permite atribuir las diferencias
 de rendimiento a la escala y no a la capacidad de la red. La Tabla~\ref{tab:ramas_kernel}
 resume las tres ramas.
@@ -1084,7 +1074,7 @@ AUC-ROC y número de falsos negativos, junto con la brecha de sobreajuste.
 \subsection{Transfer learning}
 \label{subsec:transfer}
 
-El sexto bloque se documenta e implementa en el notebook \texttt{06\_transfer\_learning.ipynb}. Hasta ahora todas las redes evaluadas ---la CNN propia de los Bloques~2 a~4 y el \textit{ensemble} del Bloque~5--- se han entrenado desde cero sobre nuestras radiografías. En este bloque se cambia de enfoque y se reutilizan redes convolucionales profundas preentrenadas en \textit{ImageNet}, aplicando la técnica de \textit{transfer learning} descrita en el marco teórico (Sección~\ref{subsub:transfer_learning}). La pregunta que se quiere responder es si el conocimiento visual aprendido sobre millones de imágenes naturales es transferible al dominio radiológico y si permite superar a la red propia.
+El sexto bloque se documenta e implementa en el notebook \texttt{06\_transfer\_learning.ipynb}. Hasta ahora todas las redes evaluadas (la CNN propia de los Bloques~2 a~4 y el \textit{ensemble} del Bloque~5) se han entrenado desde cero sobre nuestras radiografías. En este bloque se cambia de enfoque y se reutilizan redes convolucionales profundas preentrenadas en \textit{ImageNet}, aplicando la técnica de \textit{transfer learning} descrita en el marco teórico (Sección~\ref{subsub:transfer_learning}). La pregunta que se quiere responder es si el conocimiento visual aprendido sobre millones de imágenes naturales es transferible al dominio radiológico y si permite superar a la red propia.
 
 La metodología sigue la recomendación de la revisión \hyperlink{ref:11}{[11]}: comenzar con un enfoque de extracción de características y, a continuación, afinar de forma incremental las últimas capas convolucionales. Por ello el bloque se organiza en dos fases:
 
@@ -1095,7 +1085,7 @@ La metodología sigue la recomendación de la revisión \hyperlink{ref:11}{[11]}
 
 \subsubsection{Selección de las arquitecturas preentrenadas}
 
-Se han elegido tres familias de redes que aparecen de forma recurrente en la literatura revisada: el estudio comparativo \hyperlink{ref:9}{[9]} ---reservado en la Sección~\ref{subsec:arq_articulos} como referencia para este bloque--- evalúa, entre otras, VGGNet, ResNet y DenseNet para la clasificación de neumonía, y \hyperlink{ref:11}{[11]} señala a VGG como una de las arquitecturas más utilizadas en imagen médica y a ResNet como alternativa más moderna y eficiente. Cada una representa una idea arquitectónica distinta (Tabla~\ref{tab:arquitecturas_tl}):
+Se han elegido tres familias de redes que aparecen de forma recurrente en la literatura revisada: el estudio comparativo \hyperlink{ref:9}{[9]} (reservado en la Sección~\ref{subsec:arq_articulos} como referencia para este bloque) evalúa, entre otras, VGGNet, ResNet y DenseNet para la clasificación de neumonía, y \hyperlink{ref:11}{[11]} señala a VGG como una de las arquitecturas más utilizadas en imagen médica y a ResNet como alternativa más moderna y eficiente. Cada una representa una idea arquitectónica distinta (Tabla~\ref{tab:arquitecturas_tl}):
 
 \begin{itemize}
     \item \textbf{VGG16:} red secuencial y sencilla formada por 13 capas convolucionales con núcleos $3\times3$ agrupadas en cinco bloques, cada uno terminado en un \textit{max pooling}. Es conceptualmente la más cercana a nuestro modelo base, pero mucho más profunda.
@@ -1161,7 +1151,7 @@ Al terminar, la arquitectura que pasa a la Fase~2 se selecciona automáticamente
 
 \subsubsection{Fase 2: ajuste fino de la arquitectura ganadora}
 
-La arquitectura seleccionada fue \textbf{VGG16}. Partiendo de los pesos obtenidos en la Fase~1 (con la cabeza ya entrenada), se descongelan únicamente las \textbf{4 últimas capas de la base} ---\texttt{block5\_conv1}, \texttt{block5\_conv2}, \texttt{block5\_conv3} y \texttt{block5\_pool}, es decir, el quinto bloque convolucional completo--- y se mantienen congeladas las 15 restantes. Con ello pasan a ser entrenables unos $7{,}1$ millones de parámetros ($7\,079\,424$ del bloque~5 más los de la cabeza).
+La arquitectura seleccionada fue \textbf{VGG16}. Partiendo de los pesos obtenidos en la Fase~1 (con la cabeza ya entrenada), se descongelan únicamente las \textbf{4 últimas capas de la base} (\texttt{block5\_conv1}, \texttt{block5\_conv2}, \texttt{block5\_conv3} y \texttt{block5\_pool}, es decir, el quinto bloque convolucional completo) y se mantienen congeladas las 15 restantes. Con ello pasan a ser entrenables unos $7{,}1$ millones de parámetros ($7\,079\,424$ del bloque~5 más los de la cabeza).
 
 La justificación procede directamente del marco teórico: las primeras capas extraen características generales (bordes, gradientes, texturas) que son útiles también en una radiografía, mientras que las del último bloque están especializadas en los objetos de \textit{ImageNet}. Reajustar solo esas capas permite adaptar las características de alto nivel a los patrones radiológicos (opacidades, consolidaciones) sin perder el conocimiento genérico de las primeras. El código deja además preparada la configuración equivalente para las otras dos redes (20 capas en ResNet50 y 30 en DenseNet121), manteniendo siempre congeladas las capas de \textit{Batch Normalization}.
 
@@ -1209,9 +1199,7 @@ Estos tres tensores constituyen la base común e inalterada sobre la que se entr
 \subsubsection{Protocolo}
 
 Se entrena la arquitectura propia descrita en la Sección~\ref{subsec:modelo_base} sin
-ninguna técnica de regularización ni aumento de datos, con el fin de establecer
-% (sustituir la palabra anterior por "establecer")
-una \textbf{línea base} frente a la que medir el resto de bloques. La configuración
+ninguna técnica de regularización ni aumento de datos, con el fin de establecer una \textbf{línea base} frente a la que medir el resto de bloques. La configuración
 empleada es \texttt{Adam} + \texttt{binary\_crossentropy}, $6$ épocas y
 \textit{batch size} $32$, con semilla \texttt{230406}. La evaluación final se realiza
 sobre \texttt{X\_test} ($N = 2\,100$ radiografías, $1\,050$ por clase), que no ha
@@ -1311,7 +1299,7 @@ Bloque~2 y la misma semilla, variando únicamente el generador conectado a
 permanecen intactos en todos los casos.
 
 Cabe señalar que el modelo base se \textbf{reentrena aquí durante $15$ épocas}
----frente a las $6$ del Bloque~2--- para que las cuatro curvas sean comparables entre
+(frente a las $6$ del Bloque~2) para que las cuatro curvas sean comparables entre
 sí en el mismo horizonte temporal. Por ello sus métricas difieren ligeramente de las
 recogidas en la Tabla~\ref{tab:resultados_base}: no son el mismo entrenamiento, sino
 dos ejecuciones del mismo diseño con distinto número de épocas.
@@ -1357,8 +1345,8 @@ sobreajuste casi a cero. El precio es una caída de la exactitud global
 ($0{,}9452$ frente a $0{,}9581$ del base) y de la especificidad ($0{,}9105$): el modelo
 detecta más neumonías a costa de generar más falsos positivos. Dado el reparto
 asimétrico de costes discutido en la introducción, \textbf{este intercambio es
-favorable}. Las transformaciones geométricas suaves ---rotación, traslación y zoom con
-interpolación bilineal--- simulan variaciones reales de posicionamiento del paciente
+favorable}. Las transformaciones geométricas suaves (rotación, traslación y zoom con
+interpolación bilineal) simulan variaciones reales de posicionamiento del paciente
 sin alterar la validez anatómica, y esa es la razón de que funcionen.
 
 \paragraph{Variante 2 (geométrico + simetría horizontal).}
@@ -1376,8 +1364,7 @@ popular no es necesariamente válida en este dominio}.
 Es la configuración más agresiva y la que obtiene la \textbf{mejor especificidad}
 ($0{,}9629$) y precisión ($0{,}9620$), pero a costa de un deterioro severo de la
 sensibilidad: $0{,}9400$ y \textbf{$63$ falsos negativos}, casi el triple que la
-Variante~1. La hipótesis es que las perturbaciones fotométricas ---corrección gamma,
-ajuste de brillo/contraste y ruido gaussiano--- alteran precisamente la señal
+Variante~1. La hipótesis es que las perturbaciones fotométricas (corrección gamma, ajuste de brillo/contraste y ruido gaussiano) alteran precisamente la señal
 diagnóstica: la opacidad alveolar se define por su \textit{densidad relativa} de
 niveles de gris, y modificar esa distribución de forma aleatoria difumina la frontera
 entre parénquima sano e infiltrado. Es decir, se está introduciendo ruido
@@ -1551,7 +1538,7 @@ augmentation}. Los conjuntos de validación y prueba permanecen intactos.
 \caption{Rendimiento de las tres ramas del \textit{ensemble} sobre el conjunto de prueba.}
 \label{tab:resultados_nb5}
 \footnotesize
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
 \textbf{Métrica} & \textbf{Rama A ($3\times3$)} & \textbf{Rama B ($5\times5$)} & \textbf{Rama C ($7\times7$)} \\
 \midrule
@@ -1719,7 +1706,7 @@ La brecha de sobreajuste se calcula, como en los bloques anteriores, con los val
 
 \subsubsection{Análisis de la Fase 1: extracción de características}
 
-El primer resultado relevante es la \textbf{rapidez de convergencia}. Con la base congelada y solo la cabeza entrenable, las tres redes alcanzan una AUC de validación superior a $0{,}98$ ya en la primera época ($0{,}9866$ VGG16, $0{,}9899$ ResNet50 y $0{,}9810$ DenseNet121), cuando el clasificador apenas ha empezado a ajustarse. Esto confirma que las características genéricas aprendidas en \textit{ImageNet} ---bordes, gradientes y texturas--- \textbf{son transferibles a las radiografías de tórax}, tal y como anticipaba el marco teórico.
+El primer resultado relevante es la \textbf{rapidez de convergencia}. Con la base congelada y solo la cabeza entrenable, las tres redes alcanzan una AUC de validación superior a $0{,}98$ ya en la primera época ($0{,}9866$ VGG16, $0{,}9899$ ResNet50 y $0{,}9810$ DenseNet121), cuando el clasificador apenas ha empezado a ajustarse. Esto confirma que las características genéricas aprendidas en \textit{ImageNet} (bordes, gradientes y texturas) \textbf{son transferibles a las radiografías de tórax}, tal y como anticipaba el marco teórico.
 
 Las brechas de sobreajuste son \textbf{negativas} en los tres casos: la exactitud de validación supera a la de entrenamiento, y las curvas de pérdida de validación (Figura~\ref{fig:nb06_curvas_fe}) quedan por debajo de las de entrenamiento durante casi todo el proceso. La explicación es la misma que en la Variante~3 del Bloque~3: la red se entrena sobre imágenes aumentadas y con \textit{Dropout} activo, mientras que se valida sobre radiografías limpias y sin \textit{Dropout}. Además, con menos de $300\,000$ parámetros entrenables, la capacidad de memorizar el conjunto es muy limitada.
 
@@ -1753,7 +1740,6 @@ La matriz de confusión (Figura~\ref{fig:nb06_cm}) muestra un comportamiento pr�
 
 \subsubsection{Comparativa con los bloques anteriores}
 
-% TODO: añadir la fila del Notebook 5 cuando sus resultados estén en la memoria.
 \begin{table}[H]
 \centering
 \caption{Comparativa del mejor modelo de \textit{transfer learning} con los bloques anteriores sobre el mismo conjunto de prueba.}
@@ -1798,7 +1784,7 @@ El modelo VGG16 con ajuste fino se guarda en \texttt{best\_model\_transfer\_lear
 \newpage
 \section{Conclusiones}
 \label{sec:conclusiones}
-El presente trabajo ha abordado de forma didáctica y experimental el diseño, implementación y evaluación de un sistema de clasificación binaria de neumonía en radiografías de tórax. A lo largo de los siete bloques metodológicos, se ha establecido un protocolo de evaluación riguroso que prioriza la sensibilidad clínica, demostrando que el aprendizaje profundo es una herramienta viable y robusta para el apoyo al diagnóstico radiológico.
+El presente trabajo ha abordado de forma didáctica y experimental el diseño, implementación y evaluación de un sistema de clasificación binaria de neumonía en radiografías de tórax. A lo largo de los seis bloques metodológicos, se ha establecido un protocolo de evaluación riguroso que prioriza la sensibilidad clínica, demostrando que el aprendizaje profundo es una herramienta viable y robusta para el apoyo al diagnóstico radiológico.
 
 \subsection*{Síntesis de resultados y comparativa}
 El hallazgo más relevante del proyecto es que, para un conjunto de datos de este tamaño ($10.498$ imágenes) y equilibrado, una arquitectura CNN propia poco profunda (dos bloques convolucionales) pero \textbf{bien regularizada y optimizada} (Bloque 4) resulta tan competitiva o incluso ligeramente superior a arquitecturas profundas preentrenadas (\textit{Transfer Learning} con VGG16) o a \textit{ensembles} de la literatura científica (Bloque 5). El modelo propio alcanzó un $98{,}95\%$ de sensibilidad con solo $11$ falsos negativos, resolviendo el compromiso entre sensibilidad y especificidad que limitaba a los bloques iniciales. Esto refuerza la idea de que, en dominios médicos específicos, la ingeniería de características (aumento de datos coherente) y la regularización son tan críticas como la profundidad de la red.
@@ -1821,7 +1807,7 @@ El uso de herramientas de IA (Gemini, ChatGPT, Qwen) ha sido transversal en el p
 % --- 7. AUTOEVALUACIÓN ---
 \newpage
 \section{Autoevaluación}
-\subsection{Alvaro Castro}
+\subsection{Álvaro Castro}
 \label{sec:autoevaluacion}
 Como miembro del grupo, mi contribución al proyecto ha sido estructural, abarcando tanto la fundamentación teórica como la implementación de bloques experimentales clave. A continuación, detallo mi desempeño según los apartados de la rúbrica:
 
@@ -1837,7 +1823,18 @@ Considero que el trabajo realizado cumple con creces los objetivos de la asignat
 
 En base a la rúbrica de la asignatura, me autoevalúo con una calificación de \textbf{Sobresaliente (9/10)}, justificada por la complejidad técnica de las arquitecturas implementadas, la profundidad del análisis en la memoria y el cumplimiento estricto de los hitos de seguimiento y la carga horaria individual.
 
-\subsection{Dani}
+\subsection{Daniel Álvarez}
+\label{sec:autoevaluacion_daniel}
+
+Mi participación en el proyecto se ha centrado en garantizar la solidez de los datos de partida trabajando en un buen preprocesado y en optimizar la arquitectura convolucional propia hasta alcanzar el mejor rendimiento global de toda la comparativa experimental. Además, de una revisión exhaustiva de toda la memoria para una mejor limpieza general. A continuación, resumo mi contribución según los criterios de evaluación de la asignatura:
+
+\begin{itemize}
+\item \textbf{Preprocesado y análisis exploratorio (Notebook 1):} he desarrollado íntegramente el flujo de carga, estandarización espacial ($180 \times 180$ píxeles en escala de grises), normalización de intensidades y particionado estratificado ($65\%/15\%/20\%$) del conjunto de $10\,498$ radiografías. Asimismo, implementé la persistencia de las particiones en formato binario (\texttt{.npy}) en Google Drive y la estructura de todo el proyecto al completo, lo que permitió que todos los bloques posteriores trabajasen sobre exactamente los mismos datos sin fugas de información ni repetición de cómputo.
+\item \textbf{Regularización y optimización de hiperparámetros (Notebook 4):} he diseñado e implementado la incorporación de regularización $L_2$ (\textit{weight decay}), \textit{Batch Normalization} y \textit{Dropout} sobre la arquitectura base, junto con la búsqueda sistemática de hiperparámetros mediante \texttt{RandomSearch} en \texttt{KerasTuner} y el control dinámico del entrenamiento mediante \textit{callbacks} (\texttt{EarlyStopping} y \texttt{ReduceLROnPlateau}). El modelo resultante obtuvo la mayor sensibilidad ($98{,}95\%$) y el menor número de falsos negativos ($11$) de todo el estudio, superando incluso a las arquitecturas preentrenadas de \textit{Transfer Learning}.
+\item \textbf{Documentación, revisión y control de calidad:} he redactado la fundamentación metodológica y el análisis de resultados correspondientes a los Bloques~1 y~4 en la memoria (Secciones~3.1, 3.4, 4.1 y~4.4). Además, he llevado a cabo una revisión transversal de todo el documento en LaTeX para verificar la consistencia matemática de las tablas, la correcta vinculación de las referencias bibliográficas y la coherencia entre el código de los \textit{notebooks} y la memoria.
+\end{itemize}
+
+Considero que el trabajo desarrollado cumple plenamente con los objetivos técnicos y metodológicos de la asignatura, aportando tanto una base reproducible para todo el equipo como el modelo clasificador más fiable del proyecto. Teniendo en cuenta la carga horaria cumplida, la calidad de los resultados experimentales y la labor de revisión de la documentación final, me autoevalúo con una calificación de \textbf{Sobresaliente (9/10)}.
 
 \subsection{Diego}
 
@@ -1883,6 +1880,45 @@ Semana anterior & Seguimiento 1 y revisión bibliográfica inicial (TFG y artíc
 \end{tabular}
 \end{table}
 
+\begin{table}[H]
+\centering
+\caption{Registro detallado de horas individuales (Daniel Álvarez Corcho).}
+\label{tab:tiempos_daniel}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{p{2.6cm} p{6.2cm} c}
+\toprule
+\textbf{Fecha} & \textbf{Actividad realizada} & \textbf{Tiempo} \\
+\midrule
+02/11/2026 -- 04/11/2026 & Lectura de artículos científicos y toma de apuntes para el proyecto & 1 h 50 min 07 seg \\
+05/11/2026 -- 06/11/2026 & Planificación exhaustiva del proyecto junto a los integrantes del equipo & 1 h 42 min 54 seg \\
+08/11/2026 & Realización de todo el código referente al preprocesado de los datos (Notebook 1) & 1 h 20 min 20 seg \\
+09/11/2026 & Redacción de la sección 3.1 en la memoria técnica del proyecto & 1 h 24 min 34 seg \\
+10/11/2026 & Redacción de la introducción de la sección 3 en la memoria técnica & 1 h 35 min 51 seg \\
+11/11/2026 -- 12/11/2026 & Refinamiento de la sección 3.1 y del preprocesado; inicio de regularización y \textit{tuning} & 4 h 21 min 12 seg \\
+12/11/2026 -- 13/11/2026 & Implementación inicial del código de regularización y \textit{tuning} (Notebook 4) & 2 h 29 min 22 seg \\
+17/11/2026 & Comprobaciones y repaso de las tareas realizadas hasta el momento & 0 h 35 min 00 seg \\
+\midrule
+\multicolumn{2}{l}{\textbf{Subtotal hasta Seguimiento 2}} & \textbf{15 h 19 min 20 seg} \\
+\midrule
+17/11/2026 & Reunión con los compañeros, revisión general del proyecto y división de tareas & 1 h 23 min 15 seg \\
+17/11/2026 & Mejora en la ejecución del Notebook 1, subida de archivos \texttt{.npy} a Drive y pulido & 1 h 35 min 33 seg \\
+18/11/2026 & Mejora en el Notebook 4 (arquitectura exacta del NB2 y carga de datos aumentados) & 2 h 44 min 49 seg \\
+22/11/2026 -- 25/11/2026 & Revisión completa de los Notebooks 1--4 y mejoras en código y documentación & 5 h 36 min 59 seg \\
+26/11/2026 & Redacción inicial de la sección 3.4 y comprobación de ejecución de los Notebooks 1--4 & 4 h 36 min 36 seg \\
+01/12/2026 & Estudio teórico de técnicas y fórmulas de regularización y optimización & 3 h 03 min 00 seg \\
+02/12/2026 & Comprobaciones y repaso de las tareas realizadas hasta el momento & 0 h 35 min 00 seg \\
+\midrule
+\multicolumn{2}{l}{\textbf{Subtotal Seguimiento 3 (Acumulado: 34 h 54 min 32 seg)}} & \textbf{19 h 35 min 12 seg} \\
+\midrule
+02/12/2026 & Redacción de la sección 3.4 de la memoria & 4 h 18 min 18 seg \\
+08/12/2026 & Revisión de la memoria y últimos retoques & 2 h 54 min 34 seg \\
+08/12/2026 -- 09/12/2026 & Diapositivas y preparación para la presentación & 7 h 47 min 28 seg \\
+\midrule
+\multicolumn{2}{l}{\textbf{TOTAL ACUMULADO}} & \textbf{49 h 54 min 52 seg} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 
 % --- 9. BIBLIOGRAFÍA ---
@@ -1975,14 +2011,20 @@ Semana anterior & Seguimiento 1 y revisión bibliográfica inicial (TFG y artíc
 
 \noindent \hypertarget{ref:22}{[22]} Aders Krogh, John A. Hertz. \textit{A Simple Weight Decay Can Improve Generalization}. URL \url{https://proceedings.neurips.cc/paper/1991/file/8eefcfdf5990e441f0fb6f3fad709e21-Paper.pdf}.
 
-\noindent \hypertarget{ref:24}{[24]} Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov. Dropout: A simple way to prevent neural networks from overfitting. \textit{Journal of Machine Learning Research}, 15(56):1929--1958, 2014. URL \url{http://jmlr.org/papers/v15/srivastava14a.html}.
+\smallskip
+
+\noindent \hypertarget{ref:23}{[23]} Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov. Dropout: A simple way to prevent neural networks from overfitting. \textit{Journal of Machine Learning Research}, 15(56):1929--1958, 2014. URL \url{http://jmlr.org/papers/v15/srivastava14a.html}.
 
 \smallskip
 
-\noindent \hypertarget{ref:25}{[25]} Sergey Ioffe and Christian Szegedy. Batch normalization: Accelerating deep network training by reducing internal covariate shift. In \textit{Proceedings of the 32nd International Conference on Machine Learning (ICML)}, volume 37, pages 448--456, 2015. URL \url{https://proceedings.mlr.press/v37/ioffe15.html}.
+\noindent \hypertarget{ref:24}{[24]} Sergey Ioffe and Christian Szegedy. Batch normalization: Accelerating deep network training by reducing internal covariate shift. In \textit{Proceedings of the 32nd International Conference on Machine Learning (ICML)}, volume 37, pages 448--456, 2015. URL \url{https://proceedings.mlr.press/v37/ioffe15.html}.
 
 \smallskip
 
-\noindent \hypertarget{ref:26}{[26]} Diederik P. Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In \textit{3rd International Conference on Learning Representations (ICLR)}, 2015. URL \url{https://arxiv.org/abs/1412.6980}.
+\noindent \hypertarget{ref:25}{[25]} Diederik P. Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In \textit{3rd International Conference on Learning Representations (ICLR)}, 2015. URL \url{https://arxiv.org/abs/1412.6980}.
+
+\smallskip
+
+\noindent \hypertarget{ref:26}{[26]} Apuntes de la asignatura \texttt{Procesamiento de Imágenes Digitales}.
 
 \end{document}
