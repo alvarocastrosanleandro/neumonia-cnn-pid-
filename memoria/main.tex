@@ -12,10 +12,7 @@
 \usepackage{float}
 \usepackage{multirow}
 \geometry{margin=2.5cm}
-\usepackage[utf8]{inputenc}
 \usepackage{titlesec}
-\usepackage{graphicx}
-\usepackage{booktabs}
 
 % 1. Activa la numeración hasta el nivel 4 (paragraph)
 \setcounter{secnumdepth}{4}
@@ -114,7 +111,7 @@ Mediante la realización del presente trabajo, se espera conseguir los siguiente
 
 \paragraph{Anatomía Pulmonar y Localización de la Lesión}
 
-El aparato respiratorio humano se encarga de suministrar oxígeno al flujo sanguíneo y eliminar el dióxido de carbono mediante el intercambio gaseoso. Anatómicamente, la vía aérea se subdivide en la cavidad nasal, faringe, laringe, tráquea y un árbol bronquial que se ramifica progresivamente en bronquiolos terminales y respiratorios dentro de los lóbulos pulmonares. En los extremos de los bronquiolos se disponen los sacos alveolares, pequeñas cavidades rodeadas de capilares donde se produce la difusión de gases.
+El aparato respiratorio humano se encarga de suministrar oxígeno al flujo sanguíneo y eliminar el dióxido de carbono mediante el intercambio gástroso. Anatómicamente, la vía aérea se subdivide en la cavidad nasal, faringe, laringe, tráquea y un árbol bronquial que se ramifica progresivamente en bronquiolos terminales y respiratorios dentro de los lóbulos pulmonares. En los extremos de los bronquiolos se disponen los sacos alveolares, pequeñas cavidades rodeadas de capilares donde se produce la difusión de gases.
 
 La neumonía es una infección respiratoria agudizada que desencadena un proceso inflamatorio parenquimatoso centrado en los alvéolos. Cuando los agentes patógenos colonizan el tejido pulmonar, la respuesta inmune genera la acumulación de un exudado inflamatorio rico en leucocitos, fibrina, eritrocitos y fluido biológico en el interior de los sacos alveolares. Este relleno alveolar sustituye el aire por exudado líquido, impidiendo la ventilación eficaz, reduciendo la elasticidad del parénquima pulmonar y causando dolor torácico, tos y disnea.
 
@@ -1834,7 +1831,18 @@ Considero que el trabajo realizado cumple con creces los objetivos de la asignat
 
 En base a la rúbrica de la asignatura, me autoevalúo con una calificación de \textbf{Sobresaliente (9/10)}, justificada por la complejidad técnica de las arquitecturas implementadas, la profundidad del análisis en la memoria y el cumplimiento estricto de los hitos de seguimiento y la carga horaria individual.
 
-\subsection{Dani}
+\subsection{Daniel Álvarez}
+\label{sec:autoevaluacion_daniel}
+
+Mi participación en el proyecto se ha centrado en garantizar la solidez de los datos de partida trabajando en un buen preprocesado y en optimizar la arquitectura convolucional propia hasta alcanzar el mejor rendimiento global de toda la comparativa experimental. Además, de una revisión exhaustiva de toda la memoria para una mejor limpieza general. A continuación, resumo mi contribución según los criterios de evaluación de la asignatura:
+
+\begin{itemize}
+\item \textbf{Preprocesado y análisis exploratorio (Notebook 1):} he desarrollado íntegramente el flujo de carga, estandarización espacial ($180 \times 180$ píxeles en escala de grises), normalización de intensidades y particionado estratificado ($65\%/15\%/20\%$) del conjunto de $10\,498$ radiografías. Asimismo, implementé la persistencia de las particiones en formato binario (\texttt{.npy}) en Google Drive y la estructura de todo el proyecto al completo, lo que permitió que todos los bloques posteriores trabajasen sobre exactamente los mismos datos sin fugas de información ni repetición de cómputo.
+\item \textbf{Regularización y optimización de hiperparámetros (Notebook 4):} he diseñado e implementado la incorporación de regularización $L_2$ (\textit{weight decay}), \textit{Batch Normalization} y \textit{Dropout} sobre la arquitectura base, junto con la búsqueda sistemática de hiperparámetros mediante \texttt{RandomSearch} en \texttt{KerasTuner} y el control dinámico del entrenamiento mediante \textit{callbacks} (\texttt{EarlyStopping} y \texttt{ReduceLROnPlateau}). El modelo resultante obtuvo la mayor sensibilidad ($98{,}95\%$) y el menor número de falsos negativos ($11$) de todo el estudio, superando incluso a las arquitecturas preentrenadas de \textit{Transfer Learning}.
+\item \textbf{Documentación, revisión y control de calidad:} he redactado la fundamentación metodológica y el análisis de resultados correspondientes a los Bloques~1 y~4 en la memoria (Secciones~3.1, 3.4, 4.1 y~4.4). Además, he llevado a cabo una revisión transversal de todo el documento en LaTeX para verificar la consistencia matemática de las tablas, la correcta vinculación de las referencias bibliográficas y la coherencia entre el código de los \textit{notebooks} y la memoria.
+\end{itemize}
+
+Considero que el trabajo desarrollado cumple plenamente con los objetivos técnicos y metodológicos de la asignatura, aportando tanto una base reproducible para todo el equipo como el modelo clasificador más fiable del proyecto. Teniendo en cuenta la carga horaria cumplida, la calidad de los resultados experimentales y la labor de revisión de la documentación final, me autoevalúo con una calificación de \textbf{Sobresaliente (9/10)}.
 
 \subsection{Diego}
 
@@ -1843,7 +1851,7 @@ En base a la rúbrica de la asignatura, me autoevalúo con una calificación de 
 \newpage
 \section{Tabla de Tiempos}
 \label{sec:tabla_tiempos}
-A continuación, se detalla el registro individual de horas dedicadas al proyecto, acumulando un total de 50 horas, tal y como exige la asignatura.
+A continuación, se detalla el registro individual de horas dedicadas al proyecto, tal y como exige la asignatura.
 
 \begin{table}[H]
 \centering
@@ -1880,6 +1888,45 @@ Semana anterior & Seguimiento 1 y revisión bibliográfica inicial (TFG y artíc
 \end{tabular}
 \end{table}
 
+\begin{table}[H]
+\centering
+\caption{Registro detallado de horas individuales (Daniel Álvarez Corcho).}
+\label{tab:tiempos_daniel}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{p{2.6cm} p{6.2cm} c}
+\toprule
+\textbf{Fecha} & \textbf{Actividad realizada} & \textbf{Tiempo} \\
+\midrule
+02/11/2026 -- 04/11/2026 & Lectura de artículos científicos y toma de apuntes para el proyecto & 1 h 50 min 07 seg \\
+05/11/2026 -- 06/11/2026 & Planificación exhaustiva del proyecto junto a los integrantes del equipo & 1 h 42 min 54 seg \\
+08/11/2026 & Realización de todo el código referente al preprocesado de los datos (Notebook 1) & 1 h 20 min 20 seg \\
+09/11/2026 & Redacción de la sección 3.1 en la memoria técnica del proyecto & 1 h 24 min 34 seg \\
+10/11/2026 & Redacción de la introducción de la sección 3 en la memoria técnica & 1 h 35 min 51 seg \\
+11/11/2026 -- 12/11/2026 & Refinamiento de la sección 3.1 y del preprocesado; inicio de regularización y \textit{tuning} & 4 h 21 min 12 seg \\
+12/11/2026 -- 13/11/2026 & Implementación inicial del código de regularización y \textit{tuning} (Notebook 4) & 2 h 29 min 22 seg \\
+17/11/2026 & Comprobaciones y repaso de las tareas realizadas hasta el momento & 0 h 35 min 00 seg \\
+\midrule
+\multicolumn{2}{l}{\textbf{Subtotal hasta Seguimiento 2}} & \textbf{15 h 19 min 20 seg} \\
+\midrule
+17/11/2026 & Reunión con los compañeros, revisión general del proyecto y división de tareas & 1 h 23 min 15 seg \\
+17/11/2026 & Mejora en la ejecución del Notebook 1, subida de archivos \texttt{.npy} a Drive y pulido & 1 h 35 min 33 seg \\
+18/11/2026 & Mejora en el Notebook 4 (arquitectura exacta del NB2 y carga de datos aumentados) & 2 h 44 min 49 seg \\
+22/11/2026 -- 25/11/2026 & Revisión completa de los Notebooks 1--4 y mejoras en código y documentación & 5 h 36 min 59 seg \\
+26/11/2026 & Redacción inicial de la sección 3.4 y comprobación de ejecución de los Notebooks 1--4 & 4 h 36 min 36 seg \\
+01/12/2026 & Estudio teórico de técnicas y fórmulas de regularización y optimización & 3 h 03 min 00 seg \\
+02/12/2026 & Comprobaciones y repaso de las tareas realizadas hasta el momento & 0 h 35 min 00 seg \\
+\midrule
+\multicolumn{2}{l}{\textbf{Subtotal Seguimiento 3 (Acumulado: 34 h 54 min 32 seg)}} & \textbf{19 h 35 min 12 seg} \\
+\midrule
+02/12/2026 & Redacción de la sección 3.4 de la memoria & 4 h 18 min 18 seg \\
+08/12/2026 & Revisión de la memoria y últimos retoques & 2 h 54 min 34 seg \\
+08/12/2026 -- 09/12/2026 & Diapositivas y preparación para la presentación & 7 h 47 min 28 seg \\
+\midrule
+\multicolumn{2}{l}{\textbf{TOTAL ACUMULADO}} & \textbf{49 h 54 min 52 seg} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 
 % --- 9. BIBLIOGRAFÍA ---
