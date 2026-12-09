@@ -44,4 +44,27 @@ Se utiliza el conjunto de datos [**Neumonía X-Rays Dataset (Kaggle)**](https://
 
 4. **`04_regularizacion_y_tuning.ipynb`**: Optimización de hiperparámetros mediante KerasTuner (RandomSearch) incorporando regularización L2, *Batch Normalization*, *Dropout* (0.2) y optimizador RMSprop.
 
-5. **`05_modelo_literatura.ipynb`**: Reimplementación de una
+5. **`05_modelo_literatura.ipynb`**: Reimplementación de una arquitectura de la literatura científica (*ensemble* de 3 CNNs con núcleos de 3×3, 5×5 y 7×7) para evaluar la diversidad de campos receptivos sobre los datos originales.
+
+6. **`06_transfer_learning.ipynb`**: Evaluación de modelos profundos preentrenados (*ImageNet*): VGG16, ResNet50 y DenseNet121 (Fase 1: Extracción de características) y posterior ajuste fino (*Fine-Tuning*) de las últimas capas convolucionales de VGG16 (Fase 2).
+
+---
+
+## 📁 Estructura del Repositorio
+
+```text
+.
+├── README.md                     # Presentación e instrucciones del repositorio
+├── memoria/                      # Documentación y memoria técnica en LaTeX
+│   ├── main.tex                  # Fichero principal de la memoria
+│   ├── referencias.bib           # Archivo de referencias bibliográficas
+│   └── figuras/                  # Gráficas, matrices de confusión y diagramas
+├── notebooks/                    # Cuadernos Jupyter ordenados secuencialmente
+│   ├── 01_eda_y_preprocesado.ipynb
+│   ├── 02_cnn_propia_base.ipynb
+│   ├── 03_data_augmentation.ipynb
+│   ├── 04_regularizacion_y_tuning.ipynb
+│   ├── 05_modelo_literatura.ipynb
+│   └── 06_transfer_learning.ipynb
+└── Subconjunto-datos/             # Archivos binarios de NumPy (.npy) estandarizados
+```
