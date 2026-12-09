@@ -1,4 +1,3 @@
-
 # Detección y Clasificación de Neumonía en Radiografías de Tórax mediante CNNs
 
 **Asignatura:** Procesamiento de Imágenes Digitales (PID)  
@@ -21,7 +20,7 @@ La neumonía es una infección respiratoria caracterizada por la inflamación de
 
 El objetivo de este proyecto es diseñar, implementar y evaluar un sistema automatizado para la **detección y clasificación binaria de neumonía** (*neumonía* vs. *no-neumonía*) mediante **técnicas de Procesamiento Digital de Imágenes (PDI)** y **Redes Neuronales Convolucionales (CNN)**.
 
-El desarrollo se plantea con un enfoque didáctico progresivo distribuido en **8 bloques metodológicos** y una dedicación de 50 horas por integrante (150 horas totales).
+El desarrollo del proyecto se articula de forma didáctica a lo largo de **6 cuadernos de trabajo (notebooks)** organizados de forma progresiva, acumulando una dedicación total de 50 horas individuales por integrante (150 horas de trabajo en equipo).
 
 ---
 
@@ -29,48 +28,20 @@ El desarrollo se plantea con un enfoque didáctico progresivo distribuido en **8
 
 Se utiliza el conjunto de datos [**Neumonía X-Rays Dataset (Kaggle)**](https://www.kaggle.com/datasets/gonzajl/neumona-x-rays-dataset):
 
-- **Total de imágenes:** 10.498 radiografías de tórax.
-- **Clases:** Neumonía / No-neumonía (Normal).
-- **Formato:** Imágenes en blanco y negro / escala de grises acompañadas de un archivo `.csv` con las etiquetas diagnósticas y las rutas de los archivos.
+- **Total de imágenes:** 10.498 radiografías de tórax (5.249 Neumonía / 5.249 Normal).
+- **Formato:** Imágenes en escala de grises redimensionadas a **180 × 180 píxeles** (1 canal), con intensidades normalizadas en el intervalo `[0, 1]`.
+- **Partición estandarizada:** 65% Entrenamiento (6.823), 15% Validación (1.575) y 20% Prueba (2.100).
 
 ---
 
-## 🛠️ Estructura del Trabajo (8 Bloques)
+## 🛠️ Estructura de los Cuadernos (6 Notebooks)
 
-1. **Bloque 1: Fundamentación Teórica y Estado del Arte:** Estudio bibliográfico de modelos convolucionales aplicados a radiología torácica.
+1. **`01_eda_y_preprocesado.ipynb`**: Análisis exploratorio del dataset (10.498 imágenes equilibradas), redimensionado a 180×180, normalización float32 `[0, 1]`, partición estandarizada y guardado en archivos `.npy`.
 
-2. **Bloque 2: CNN Propia Base:** Diseño e implementación de un modelo *baseline* propio procesando imágenes en escala de grises redimensionadas a (224, 224).
+2. **`02_cnn_propia_base.ipynb`**: Diseño e implementación desde cero de una arquitectura CNN baseline propia (2 bloques Conv2D + MaxPool + Dense 128) procesada en escala de grises.
 
-3. **Bloque 3: Preprocesamiento y Data Augmentation:** Aplicación de transformaciones geométricas (rotaciones, giros, escalado) para mejorar la generalización del modelo.
+3. **`03_data_augmentation.ipynb`**: Estudio práctico de transformaciones PDI (rotación leve, traslación, zoom, brillo/contraste) y evaluación de 3 variantes dinámicas para mitigar el sobreajuste (*overfitting*).
 
-4. **Bloque 4: Regularización y Optimización:** Integración de capas de *Dropout*, *Batch Normalization* y ajuste de hiperparámetros (*tuning*).
+4. **`04_regularizacion_y_tuning.ipynb`**: Optimización de hiperparámetros mediante KerasTuner (RandomSearch) incorporando regularización L2, *Batch Normalization*, *Dropout* (0.2) y optimizador RMSprop.
 
-5. **Bloque 5: Modelo de la Literatura:** Implementación y evaluación de una arquitectura publicada en la literatura científica de referencia.
-
-6. **Bloque 6: Transfer Learning y Fine-Tuning:** Evaluación opcional de arquitecturas complejas preentrenadas (p. ej., VGG16, ResNet50) sobre ImageNet.
-
-7. **Bloque 7: Protocolo de Evaluación Comparativa:** Evaluación transversal comparando Matrices de Confusión, Exactitud (*Accuracy*), Sensibilidad (*Recall*), Precisión, F1-score y curvas ROC-AUC.
-
-8. **Bloque 8: Memoria Final y Autoevaluación:** Redacción de la memoria autocontenida en LaTeX y consolidación de la hoja de tiempos.
-
----
-
-## 📁 Estructura del Repositorio
-
-```text
-.
-├── README.md                         # Presentación e instrucciones del repositorio
-├── .gitignore                        # Archivos excluidos de control de versiones
-├── memoria/                          # Código fuente de la memoria en LaTeX
-│   ├── main.tex                      # Fichero principal de la memoria
-│   ├── referencias.bib               # Archivo BibTeX de referencias bibliográficas
-│   └── figuras/                      # Gráficas, diagramas y capturas
-└── notebooks/                        # Cuadernos Jupyter ordenados por bloques
-    ├── 01_eda_y_preprocesado.ipynb
-    ├── 02_cnn_propia_base.ipynb
-    ├── 03_data_augmentation.ipynb
-    ├── 04_regularizacion_y_tuning.ipynb
-    ├── 05_modelo_literatura.ipynb
-    ├── 06_transfer_learning.ipynb
-    └── 07_evaluacion_comparativa.ipynb
-```
+5. **`05_modelo_literatura.ipynb`**: Reimplementación de una
