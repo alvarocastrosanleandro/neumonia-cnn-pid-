@@ -1844,7 +1844,20 @@ Mi participación en el proyecto se ha centrado en garantizar la solidez de los 
 
 Considero que el trabajo desarrollado cumple plenamente con los objetivos técnicos y metodológicos de la asignatura, aportando tanto una base reproducible para todo el equipo como el modelo clasificador más fiable del proyecto. Teniendo en cuenta la carga horaria cumplida, la calidad de los resultados experimentales y la labor de revisión de la documentación final, me autoevalúo con una calificación de \textbf{Sobresaliente (9/10)}.
 
-\subsection{Diego}
+\subsection{Diego Rodríguez}
+\label{sec:autoevaluacion_diego}
+
+Mi participación en el proyecto se ha centrado en los dos bloques que amplían la red propia hacia fuera: el aumento de datos, que enriquece el conjunto de entrenamiento, y el \textit{transfer learning}, que incorpora conocimiento de modelos externos preentrenados. Además, colaboré en el planteamiento inicial del proyecto, en la búsqueda de información para el modelo base y, de forma puntual, en el bloque de regularización. A continuación, resumo mi contribución según los criterios de evaluación de la asignatura:
+
+\begin{itemize}
+\item \textbf{\textit{Data augmentation} (Notebook 3):} he estudiado qué operadores de PID (transformaciones geométricas del Tema~5, de intensidad del Tema~2, y ruido y filtros espaciales del Tema~3) tienen sentido en radiografías de tórax y cuáles introducen deformaciones anatómicas o artefactos que perjudican el diagnóstico. He implementado la generación dinámica de imágenes con \texttt{ImageDataGenerator} aplicada solo a \texttt{X\_train}, he entrenado y comparado tres variantes progresivas frente al modelo base y he seleccionado la Variante~1, que reduce los falsos negativos de $37$ a $21$ y la brecha de sobreajuste de $3{,}75$ a $0{,}27$ puntos. De este bloque he aprendido sobre todo a \textbf{entender el sentido de cada transformación}: no basta con aumentar los datos, hay que saber qué transformaciones aportan valor a nuestro conjunto y cuáles destruyen información diagnóstica, como demostró la Variante~3. También he aprendido a \textbf{identificar el sobreajuste} a partir de las curvas de aprendizaje y de la brecha entre entrenamiento y validación.
+\item \textbf{\textit{Transfer learning} (Notebook 6):} he diseñado e implementado el bloque completo siguiendo la metodología de la revisión \hyperlink{ref:11}{[11]}. He seleccionado VGG16, ResNet50 y DenseNet121, he adaptado las radiografías en escala de grises al formato de entrada de cada red mediante un \textit{pipeline} por lotes que no satura la memoria de Colab, y he construido una nueva cabeza de clasificación común. En la Fase~1 entrené las tres redes con la base congelada, y en la Fase~2 descongelé el último bloque convolucional de VGG16 y lo reentrené con una tasa de aprendizaje muy reducida, bajando los falsos negativos de $32$ a $15$ (Recall de $98{,}57\%$). Con este bloque he aprendido a \textbf{trabajar con modelos externos}: cómo adaptarlos a nuestros datos, qué capas congelar y cuáles descongelar, y por qué el ajuste fino necesita una tasa de aprendizaje mucho menor.
+\item \textbf{Documentación y presentación:} he redactado las secciones de metodología y de resultados de ambos bloques en la memoria (Secciones~3.3, 3.6, 4.3 y~4.6), he retocado y organizado los dos \textit{notebooks}, he revisado y completado la memoria junto al resto del equipo y he participado en la elaboración de la presentación y en su preparación para la exposición.
+\end{itemize}
+
+Mi valoración del proyecto es muy positiva. He perfeccionado mis conocimientos sobre redes neuronales convolucionales, regularización, aumento de datos, modelos preentrenados y, en general, sobre cómo se organiza un proyecto de ciencia de datos de principio a fin: preparar los datos, diseñar experimentos comparables, elegir la métrica adecuada y sacar conclusiones de los resultados. Me queda, eso sí, cierto mal sabor de boca por no haber podido dedicarle todo el tiempo que me habría gustado, al tener que compaginarlo con el resto de asignaturas, ya que el tema me ha parecido muy interesante y habría seguido explorando más líneas.
+
+Teniendo en cuenta el trabajo realizado en los dos bloques, la carga horaria cumplida y lo aprendido, me autoevalúo con una calificación de \textbf{Sobresaliente (9/10)}.
 
 
 % --- 8. TABLA DE TIEMPOS ---
@@ -1924,6 +1937,53 @@ Semana anterior & Seguimiento 1 y revisión bibliográfica inicial (TFG y artíc
 08/12/2026 -- 09/12/2026 & Diapositivas y preparación para la presentación & 7 h 47 min 28 seg \\
 \midrule
 \multicolumn{2}{l}{\textbf{TOTAL ACUMULADO}} & \textbf{49 h 54 min 52 seg} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Registro detallado de horas individuales (Diego Rodríguez Sandru).}
+\label{tab:tiempos_diego}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{2.2cm} p{8.5cm} c}
+\toprule
+\textbf{Fecha} & \textbf{Actividad realizada} & \textbf{Tiempo} \\
+\midrule
+29/10/2026 & Revisión de requisitos de la Fase 1, búsqueda inicial de información sobre el modelo base, organización y planificación del proyecto & 2 h 00 min \\
+05/11/2026 & Análisis de requisitos de la Fase 2 y estudio teórico de los operadores de PID (Temas 2, 3 y 5) aplicables a radiografías & 2 h 00 min \\
+08/11/2026 & Selección de transformaciones clínicamente viables y justificación de las descartadas & 1 h 00 min \\
+10/11/2026 & Funciones de prueba de operadores PID y sistema base de \textit{data augmentation} dinámico con \texttt{ImageDataGenerator} & 2 h 00 min \\
+10/11/2026 & Implementación de las tres variantes experimentales de aumento de datos & 2 h 00 min \\
+11/11/2026 & Entrenamiento del modelo base y de las variantes; resolución de errores & 2 h 00 min \\
+12/11/2026 & Extracción de métricas, matrices de confusión y curvas de aprendizaje & 2 h 00 min \\
+14/11/2026 & Análisis comparativo de resultados y selección de la Variante 1 & 2 h 00 min \\
+15/11/2026 & Redacción en la memoria de la metodología del bloque de \textit{data augmentation} & 1 h 00 min \\
+17/11/2026 & Redacción en la memoria de los resultados del bloque y tablas comparativas & 2 h 00 min \\
+17/11/2026 & Revisión final del Notebook 3 y preparación del informe de seguimiento & 2 h 00 min \\
+\midrule
+\multicolumn{2}{l}{\textbf{Subtotal hasta Seguimiento 2}} & \textbf{20 h 00 min} \\
+\midrule
+19/11/2026 & Estudio teórico del \textit{transfer learning} y selección de VGG16, ResNet50 y DenseNet121 & 2 h 00 min \\
+22/11/2026 & Colaboración en el Bloque 4: estudio de técnicas de regularización & 2 h 00 min \\
+24/11/2026 & Diseño de la adaptación de las radiografías a la entrada de las redes preentrenadas & 2 h 00 min \\
+25/11/2026 & Implementación del modelo común: base congelada y nueva cabeza de clasificación & 2 h 00 min \\
+28/11/2026 & Fase 1: entrenamiento de las tres redes y resolución de errores & 2 h 00 min \\
+29/11/2026 & Evaluación de la Fase 1 y selección de VGG16 por sensibilidad & 2 h 00 min \\
+01/12/2026 & Fase 2: descongelado del último bloque de VGG16 y ajuste fino & 2 h 00 min \\
+02/12/2026 & Evaluación del ajuste fino, redacción de la sección 3.6, revisión del Notebook 6 e informe de seguimiento & 3 h 00 min \\
+\midrule
+\multicolumn{2}{l}{\textbf{Subtotal Seguimiento 3 (Acumulado: 37 h 00 min)}} & \textbf{17 h 00 min} \\
+\midrule
+03/12/2026 & Retoques de los Notebooks 3 y 6: limpieza del código, comentarios, re-ejecución y exportación de figuras & 2 h 00 min \\
+05/12/2026 & Completado de la memoria: análisis de resultados de los Notebooks 3 y 6 (Secciones 4.3 y 4.6) & 2 h 00 min \\
+06/12/2026 & Revisión general de la memoria: coherencia de tablas, figuras y referencias & 2 h 30 min \\
+07/12/2026 & Realización de la presentación: diapositivas de los bloques de \textit{data augmentation} y \textit{transfer learning} & 2 h 30 min \\
+08/12/2026 & Finalización de la presentación y puesta en común con los compañeros & 2 h 00 min \\
+09/12/2026 & Estudio de la presentación y ensayo de la exposición & 2 h 00 min \\
+\midrule
+\multicolumn{2}{l}{\textbf{TOTAL ACUMULADO}} & \textbf{50 h 00 min} \\
 \bottomrule
 \end{tabular}
 \end{table}
