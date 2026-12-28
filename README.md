@@ -18,7 +18,7 @@
 
 La neumonía es una infección respiratoria caracterizada por la inflamación de los sacos alveolares y la acumulación de fluidos en los pulmones. Las radiografías de tórax (CXR) son la prueba diagnóstica principal por su bajo coste y accesibilidad, aunque su interpretación manual presenta variabilidad interobservador y requiere experiencia radiológica.
 
-El objetivo de este proyecto es diseñar, implementar y evaluar un sistema automatizado para la **detección y clasificación binaria de neumonía** (*neumonía* vs. *no-neumonía*) mediante **técnicas de Procesamiento Digital de Imágenes (PDI)** y **Redes Neuronales Convolucionales (CNN)**.
+El objetivo de este proyecto es diseñar, implementar y evaluar un sistema automatizado para la **detección y clasificación binaria de neumonía** (*neumonía* vs. *no-neumonía*) mediante **técnicas de Procesamiento Digital de Imágenes (PID)** y **Redes Neuronales Convolucionales (CNN)**.
 
 El desarrollo del proyecto se articula de forma didáctica a lo largo de **6 cuadernos de trabajo (notebooks)** organizados de forma progresiva, acumulando una dedicación total de 50 horas individuales por integrante (150 horas de trabajo en equipo).
 
