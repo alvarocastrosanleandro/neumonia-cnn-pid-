@@ -2,7 +2,7 @@
 
 **Asignatura:** Procesamiento de Imágenes Digitales (PID)  
 **Institución:** Universidad de Sevilla  
-**Curso Académico:** 2024 / 2025
+**Curso Académico:** 2025 / 2026
 
 ---
 
