@@ -57,7 +57,6 @@ Se utiliza el conjunto de datos [**Neumonía X-Rays Dataset (Kaggle)**](https://
 ├── README.md                     # Presentación e instrucciones del repositorio
 ├── memoria/                      # Documentación y memoria técnica en LaTeX
 │   ├── main.tex                  # Fichero principal de la memoria
-│   ├── referencias.bib           # Archivo de referencias bibliográficas
 │   └── figuras/                  # Gráficas, matrices de confusión y diagramas
 ├── notebooks/                    # Cuadernos Jupyter ordenados secuencialmente
 │   ├── 01_eda_y_preprocesado.ipynb
@@ -66,5 +65,4 @@ Se utiliza el conjunto de datos [**Neumonía X-Rays Dataset (Kaggle)**](https://
 │   ├── 04_regularizacion_y_tuning.ipynb
 │   ├── 05_modelo_literatura.ipynb
 │   └── 06_transfer_learning.ipynb
-└── Subconjunto-datos/             # Archivos binarios de NumPy (.npy) estandarizados
 ```
